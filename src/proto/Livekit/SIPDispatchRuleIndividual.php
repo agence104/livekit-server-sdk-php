@@ -22,7 +22,7 @@ class SIPDispatchRuleIndividual extends \Google\Protobuf\Internal\Message
     /**
      * Optional pin required to enter room
      *
-     * Generated from protobuf field <code>string pin = 2;</code>
+     * Generated from protobuf field <code>string pin = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      */
     protected $pin = '';
     /**
@@ -80,7 +80,7 @@ class SIPDispatchRuleIndividual extends \Google\Protobuf\Internal\Message
     /**
      * Optional pin required to enter room
      *
-     * Generated from protobuf field <code>string pin = 2;</code>
+     * Generated from protobuf field <code>string pin = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      * @return string
      */
     public function getPin()
@@ -91,7 +91,7 @@ class SIPDispatchRuleIndividual extends \Google\Protobuf\Internal\Message
     /**
      * Optional pin required to enter room
      *
-     * Generated from protobuf field <code>string pin = 2;</code>
+     * Generated from protobuf field <code>string pin = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      * @param string $var
      * @return $this
      */

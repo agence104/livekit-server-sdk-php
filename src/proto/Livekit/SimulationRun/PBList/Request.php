@@ -25,6 +25,32 @@ class Request extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional .livekit.TokenPagination page_token = 3;</code>
      */
     protected $page_token = null;
+    /**
+     * Half-open window [start_time, end_time) on created_at, the leading key
+     * of this list's keyset. Unset bounds mean no window, so existing callers
+     * keep their unbounded scan; the histogram's selected range sets both.
+     *
+     * Generated from protobuf field <code>optional .google.protobuf.Timestamp start_time = 4;</code>
+     */
+    protected $start_time = null;
+    /**
+     * Generated from protobuf field <code>optional .google.protobuf.Timestamp end_time = 5;</code>
+     */
+    protected $end_time = null;
+    /**
+     * Exact agent name. Unset means every agent — including the runs whose
+     * name is empty, which a bare string could not tell from no filter.
+     *
+     * Generated from protobuf field <code>optional string agent_name = 6;</code>
+     */
+    protected $agent_name = null;
+    /**
+     * Absent applies no mode filter. TEXT matches runs stored as TEXT or
+     * UNSPECIFIED, which `SimulationRun.mode` defines as the same mode.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationMode mode = 7;</code>
+     */
+    protected $mode = null;
 
     /**
      * Constructor.
@@ -35,6 +61,17 @@ class Request extends \Google\Protobuf\Internal\Message
      *     @type string $project_id
      *     @type int $status
      *     @type \Livekit\TokenPagination $page_token
+     *     @type \Google\Protobuf\Timestamp $start_time
+     *           Half-open window [start_time, end_time) on created_at, the leading key
+     *           of this list's keyset. Unset bounds mean no window, so existing callers
+     *           keep their unbounded scan; the histogram's selected range sets both.
+     *     @type \Google\Protobuf\Timestamp $end_time
+     *     @type string $agent_name
+     *           Exact agent name. Unset means every agent — including the runs whose
+     *           name is empty, which a bare string could not tell from no filter.
+     *     @type int $mode
+     *           Absent applies no mode filter. TEXT matches runs stored as TEXT or
+     *           UNSPECIFIED, which `SimulationRun.mode` defines as the same mode.
      * }
      */
     public function __construct($data = NULL) {
@@ -124,6 +161,154 @@ class Request extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Livekit\TokenPagination::class);
         $this->page_token = $var;
+
+        return $this;
+    }
+
+    /**
+     * Half-open window [start_time, end_time) on created_at, the leading key
+     * of this list's keyset. Unset bounds mean no window, so existing callers
+     * keep their unbounded scan; the histogram's selected range sets both.
+     *
+     * Generated from protobuf field <code>optional .google.protobuf.Timestamp start_time = 4;</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getStartTime()
+    {
+        return $this->start_time;
+    }
+
+    public function hasStartTime()
+    {
+        return isset($this->start_time);
+    }
+
+    public function clearStartTime()
+    {
+        unset($this->start_time);
+    }
+
+    /**
+     * Half-open window [start_time, end_time) on created_at, the leading key
+     * of this list's keyset. Unset bounds mean no window, so existing callers
+     * keep their unbounded scan; the histogram's selected range sets both.
+     *
+     * Generated from protobuf field <code>optional .google.protobuf.Timestamp start_time = 4;</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setStartTime($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->start_time = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional .google.protobuf.Timestamp end_time = 5;</code>
+     * @return \Google\Protobuf\Timestamp|null
+     */
+    public function getEndTime()
+    {
+        return $this->end_time;
+    }
+
+    public function hasEndTime()
+    {
+        return isset($this->end_time);
+    }
+
+    public function clearEndTime()
+    {
+        unset($this->end_time);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional .google.protobuf.Timestamp end_time = 5;</code>
+     * @param \Google\Protobuf\Timestamp $var
+     * @return $this
+     */
+    public function setEndTime($var)
+    {
+        GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
+        $this->end_time = $var;
+
+        return $this;
+    }
+
+    /**
+     * Exact agent name. Unset means every agent — including the runs whose
+     * name is empty, which a bare string could not tell from no filter.
+     *
+     * Generated from protobuf field <code>optional string agent_name = 6;</code>
+     * @return string
+     */
+    public function getAgentName()
+    {
+        return isset($this->agent_name) ? $this->agent_name : '';
+    }
+
+    public function hasAgentName()
+    {
+        return isset($this->agent_name);
+    }
+
+    public function clearAgentName()
+    {
+        unset($this->agent_name);
+    }
+
+    /**
+     * Exact agent name. Unset means every agent — including the runs whose
+     * name is empty, which a bare string could not tell from no filter.
+     *
+     * Generated from protobuf field <code>optional string agent_name = 6;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setAgentName($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->agent_name = $var;
+
+        return $this;
+    }
+
+    /**
+     * Absent applies no mode filter. TEXT matches runs stored as TEXT or
+     * UNSPECIFIED, which `SimulationRun.mode` defines as the same mode.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationMode mode = 7;</code>
+     * @return int
+     */
+    public function getMode()
+    {
+        return isset($this->mode) ? $this->mode : 0;
+    }
+
+    public function hasMode()
+    {
+        return isset($this->mode);
+    }
+
+    public function clearMode()
+    {
+        unset($this->mode);
+    }
+
+    /**
+     * Absent applies no mode filter. TEXT matches runs stored as TEXT or
+     * UNSPECIFIED, which `SimulationRun.mode` defines as the same mode.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationMode mode = 7;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setMode($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\SimulationMode::class);
+        $this->mode = $var;
 
         return $this;
     }

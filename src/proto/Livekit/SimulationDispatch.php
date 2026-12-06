@@ -9,8 +9,9 @@ use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
 
 /**
- * Carried (protojson-encoded) in the simulation room's metadata so the agent
- * under test can read the scenario + run identity synchronously at connect.
+ * Carried (protojson-encoded) in the Job's lk.simulator.dispatch attribute, set
+ * on the agent dispatch, so the agent under test can read the scenario + run
+ * identity synchronously at job start.
  *
  * Generated from protobuf message <code>livekit.SimulationDispatch</code>
  */

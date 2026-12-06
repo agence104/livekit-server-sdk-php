@@ -45,6 +45,10 @@ class SIPTransferInfo extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.livekit.SIPStatus transfer_status_code = 8;</code>
      */
     protected $transfer_status_code = null;
+    /**
+     * Generated from protobuf field <code>.livekit.SIPTransferReason reason = 9;</code>
+     */
+    protected $reason = 0;
 
     /**
      * Constructor.
@@ -60,6 +64,7 @@ class SIPTransferInfo extends \Google\Protobuf\Internal\Message
      *     @type int $transfer_status
      *     @type string $error
      *     @type \Livekit\SIPStatus $transfer_status_code
+     *     @type int $reason
      * }
      */
     public function __construct($data = NULL) {
@@ -249,6 +254,28 @@ class SIPTransferInfo extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Livekit\SIPStatus::class);
         $this->transfer_status_code = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>.livekit.SIPTransferReason reason = 9;</code>
+     * @return int
+     */
+    public function getReason()
+    {
+        return $this->reason;
+    }
+
+    /**
+     * Generated from protobuf field <code>.livekit.SIPTransferReason reason = 9;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setReason($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\SIPTransferReason::class);
+        $this->reason = $var;
 
         return $this;
     }

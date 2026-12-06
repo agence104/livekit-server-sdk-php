@@ -49,6 +49,61 @@ class Request extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.livekit.SimulationMode mode = 9;</code>
      */
     protected $mode = 0;
+    /**
+     * Impairments applied to the simulated user's audio; AUDIO mode only.
+     * TODO(u9g): migrate these to SimulationImpairments.
+     *
+     * Generated from protobuf field <code>bool background_noise = 10;</code>
+     */
+    protected $background_noise = false;
+    /**
+     * Generated from protobuf field <code>bool low_quality_microphone = 11;</code>
+     */
+    protected $low_quality_microphone = false;
+    /**
+     * Generated from protobuf field <code>bool packet_loss = 12;</code>
+     */
+    protected $packet_loss = false;
+    /**
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.CI ci = 13;</code>
+     */
+    protected $ci = null;
+    /**
+     * Absent runs each scenario once and requires it to pass. Requires
+     * scenario_group. The run fails if any scenario fails; pass&#64;k and
+     * pass^k report over scenarios and neither gates.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.SamplingOptions sampling = 14;</code>
+     */
+    protected $sampling = null;
+    /**
+     * When set, every job dials this number over SIP instead of dispatching
+     * agent_name, as CreateSIPParticipantRequest would. AUDIO mode only.
+     *
+     * Generated from protobuf field <code>string sip_call_to = 15;</code>
+     */
+    protected $sip_call_to = '';
+    /**
+     * Outbound trunk to dial through. Empty dials from sip_number, which must
+     * then be a LiveKit phone number the project owns.
+     *
+     * Generated from protobuf field <code>string sip_trunk_id = 16;</code>
+     */
+    protected $sip_trunk_id = '';
+    /**
+     * Generated from protobuf field <code>string sip_number = 17;</code>
+     */
+    protected $sip_number = '';
+    /**
+     * Named deployment of agent_name to dispatch to; empty is production.
+     *
+     * Generated from protobuf field <code>string deployment = 18;</code>
+     */
+    protected $deployment = '';
+    /**
+     * Generated from protobuf field <code>string persona_model = 19;</code>
+     */
+    protected $persona_model = '';
 
     /**
      * Constructor.
@@ -68,6 +123,26 @@ class Request extends \Google\Protobuf\Internal\Message
      *           project's concurrency quota; 0/unset uses the server default.
      *     @type int $mode
      *           Conversation mode for every job in this run; unspecified = TEXT.
+     *     @type bool $background_noise
+     *           Impairments applied to the simulated user's audio; AUDIO mode only.
+     *           TODO(u9g): migrate these to SimulationImpairments.
+     *     @type bool $low_quality_microphone
+     *     @type bool $packet_loss
+     *     @type \Livekit\SimulationRun\CI $ci
+     *     @type \Livekit\SimulationRun\SamplingOptions $sampling
+     *           Absent runs each scenario once and requires it to pass. Requires
+     *           scenario_group. The run fails if any scenario fails; pass&#64;k and
+     *           pass^k report over scenarios and neither gates.
+     *     @type string $sip_call_to
+     *           When set, every job dials this number over SIP instead of dispatching
+     *           agent_name, as CreateSIPParticipantRequest would. AUDIO mode only.
+     *     @type string $sip_trunk_id
+     *           Outbound trunk to dial through. Empty dials from sip_number, which must
+     *           then be a LiveKit phone number the project owns.
+     *     @type string $sip_number
+     *     @type string $deployment
+     *           Named deployment of agent_name to dispatch to; empty is production.
+     *     @type string $persona_model
      * }
      */
     public function __construct($data = NULL) {
@@ -261,6 +336,276 @@ class Request extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkEnum($var, \Livekit\SimulationMode::class);
         $this->mode = $var;
+
+        return $this;
+    }
+
+    /**
+     * Impairments applied to the simulated user's audio; AUDIO mode only.
+     * TODO(u9g): migrate these to SimulationImpairments.
+     *
+     * Generated from protobuf field <code>bool background_noise = 10;</code>
+     * @return bool
+     */
+    public function getBackgroundNoise()
+    {
+        return $this->background_noise;
+    }
+
+    /**
+     * Impairments applied to the simulated user's audio; AUDIO mode only.
+     * TODO(u9g): migrate these to SimulationImpairments.
+     *
+     * Generated from protobuf field <code>bool background_noise = 10;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setBackgroundNoise($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->background_noise = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>bool low_quality_microphone = 11;</code>
+     * @return bool
+     */
+    public function getLowQualityMicrophone()
+    {
+        return $this->low_quality_microphone;
+    }
+
+    /**
+     * Generated from protobuf field <code>bool low_quality_microphone = 11;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setLowQualityMicrophone($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->low_quality_microphone = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>bool packet_loss = 12;</code>
+     * @return bool
+     */
+    public function getPacketLoss()
+    {
+        return $this->packet_loss;
+    }
+
+    /**
+     * Generated from protobuf field <code>bool packet_loss = 12;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setPacketLoss($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->packet_loss = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.CI ci = 13;</code>
+     * @return \Livekit\SimulationRun\CI|null
+     */
+    public function getCi()
+    {
+        return $this->ci;
+    }
+
+    public function hasCi()
+    {
+        return isset($this->ci);
+    }
+
+    public function clearCi()
+    {
+        unset($this->ci);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.CI ci = 13;</code>
+     * @param \Livekit\SimulationRun\CI $var
+     * @return $this
+     */
+    public function setCi($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\SimulationRun\CI::class);
+        $this->ci = $var;
+
+        return $this;
+    }
+
+    /**
+     * Absent runs each scenario once and requires it to pass. Requires
+     * scenario_group. The run fails if any scenario fails; pass&#64;k and
+     * pass^k report over scenarios and neither gates.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.SamplingOptions sampling = 14;</code>
+     * @return \Livekit\SimulationRun\SamplingOptions|null
+     */
+    public function getSampling()
+    {
+        return $this->sampling;
+    }
+
+    public function hasSampling()
+    {
+        return isset($this->sampling);
+    }
+
+    public function clearSampling()
+    {
+        unset($this->sampling);
+    }
+
+    /**
+     * Absent runs each scenario once and requires it to pass. Requires
+     * scenario_group. The run fails if any scenario fails; pass&#64;k and
+     * pass^k report over scenarios and neither gates.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.SamplingOptions sampling = 14;</code>
+     * @param \Livekit\SimulationRun\SamplingOptions $var
+     * @return $this
+     */
+    public function setSampling($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\SimulationRun\SamplingOptions::class);
+        $this->sampling = $var;
+
+        return $this;
+    }
+
+    /**
+     * When set, every job dials this number over SIP instead of dispatching
+     * agent_name, as CreateSIPParticipantRequest would. AUDIO mode only.
+     *
+     * Generated from protobuf field <code>string sip_call_to = 15;</code>
+     * @return string
+     */
+    public function getSipCallTo()
+    {
+        return $this->sip_call_to;
+    }
+
+    /**
+     * When set, every job dials this number over SIP instead of dispatching
+     * agent_name, as CreateSIPParticipantRequest would. AUDIO mode only.
+     *
+     * Generated from protobuf field <code>string sip_call_to = 15;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setSipCallTo($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->sip_call_to = $var;
+
+        return $this;
+    }
+
+    /**
+     * Outbound trunk to dial through. Empty dials from sip_number, which must
+     * then be a LiveKit phone number the project owns.
+     *
+     * Generated from protobuf field <code>string sip_trunk_id = 16;</code>
+     * @return string
+     */
+    public function getSipTrunkId()
+    {
+        return $this->sip_trunk_id;
+    }
+
+    /**
+     * Outbound trunk to dial through. Empty dials from sip_number, which must
+     * then be a LiveKit phone number the project owns.
+     *
+     * Generated from protobuf field <code>string sip_trunk_id = 16;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setSipTrunkId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->sip_trunk_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>string sip_number = 17;</code>
+     * @return string
+     */
+    public function getSipNumber()
+    {
+        return $this->sip_number;
+    }
+
+    /**
+     * Generated from protobuf field <code>string sip_number = 17;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setSipNumber($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->sip_number = $var;
+
+        return $this;
+    }
+
+    /**
+     * Named deployment of agent_name to dispatch to; empty is production.
+     *
+     * Generated from protobuf field <code>string deployment = 18;</code>
+     * @return string
+     */
+    public function getDeployment()
+    {
+        return $this->deployment;
+    }
+
+    /**
+     * Named deployment of agent_name to dispatch to; empty is production.
+     *
+     * Generated from protobuf field <code>string deployment = 18;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setDeployment($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->deployment = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>string persona_model = 19;</code>
+     * @return string
+     */
+    public function getPersonaModel()
+    {
+        return $this->persona_model;
+    }
+
+    /**
+     * Generated from protobuf field <code>string persona_model = 19;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setPersonaModel($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->persona_model = $var;
 
         return $this;
     }

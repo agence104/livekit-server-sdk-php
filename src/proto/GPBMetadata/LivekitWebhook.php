@@ -17,10 +17,11 @@ class LivekitWebhook
         \GPBMetadata\LivekitModels::initOnce();
         \GPBMetadata\LivekitEgress::initOnce();
         \GPBMetadata\LivekitIngress::initOnce();
+        \GPBMetadata\LivekitAgent::initOnce();
         $pool->internalAddGeneratedFile(
             '
-»
-livekit_webhook.protolivekitlivekit_egress.protolivekit_ingress.proto"›
+œ
+livekit_webhook.protolivekitlivekit_egress.protolivekit_ingress.protolivekit_agent.proto"ç
 WebhookEvent
 event (	
 room (2.livekit.Room-
@@ -28,12 +29,14 @@ class LivekitWebhook
 egress_info	 (2.livekit.EgressInfo*
 ingress_info
  (2.livekit.IngressInfo!
-track (2.livekit.TrackInfo
+track (2.livekit.TrackInfo
+job (2.livekit.Job
 
 id (	
 
 created_at (
-num_dropped (BBFZ#github.com/livekit/protocol/livekitªLiveKit.ProtoêLiveKit::Protobproto3'
+num_dropped (B/
+room_end_reason (2.livekit.RoomEndReasonBFZ#github.com/livekit/protocol/livekitªLiveKit.ProtoêLiveKit::Protobproto3'
         , true);
 
         static::$is_initialized = true;

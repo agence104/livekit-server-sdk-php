@@ -27,12 +27,19 @@ class JobStatus
      * Generated from protobuf enum <code>JS_FAILED = 3;</code>
      */
     const JS_FAILED = 3;
+    /**
+     * the job ended before it was assigned to an agent
+     *
+     * Generated from protobuf enum <code>JS_CANCELLED = 4;</code>
+     */
+    const JS_CANCELLED = 4;
 
     private static $valueToName = [
         self::JS_PENDING => 'JS_PENDING',
         self::JS_RUNNING => 'JS_RUNNING',
         self::JS_SUCCESS => 'JS_SUCCESS',
         self::JS_FAILED => 'JS_FAILED',
+        self::JS_CANCELLED => 'JS_CANCELLED',
     ];
 
     public static function name($value)

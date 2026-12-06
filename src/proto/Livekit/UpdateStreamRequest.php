@@ -25,6 +25,10 @@ class UpdateStreamRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated string remove_output_urls = 3;</code>
      */
     private $remove_output_urls;
+    /**
+     * Generated from protobuf field <code>repeated .livekit.StreamDestination add_destinations = 4;</code>
+     */
+    private $add_destinations;
 
     /**
      * Constructor.
@@ -35,6 +39,7 @@ class UpdateStreamRequest extends \Google\Protobuf\Internal\Message
      *     @type string $egress_id
      *     @type string[]|\Google\Protobuf\Internal\RepeatedField $add_output_urls
      *     @type string[]|\Google\Protobuf\Internal\RepeatedField $remove_output_urls
+     *     @type \Livekit\StreamDestination[]|\Google\Protobuf\Internal\RepeatedField $add_destinations
      * }
      */
     public function __construct($data = NULL) {
@@ -104,6 +109,28 @@ class UpdateStreamRequest extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::STRING);
         $this->remove_output_urls = $arr;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>repeated .livekit.StreamDestination add_destinations = 4;</code>
+     * @return \Google\Protobuf\Internal\RepeatedField
+     */
+    public function getAddDestinations()
+    {
+        return $this->add_destinations;
+    }
+
+    /**
+     * Generated from protobuf field <code>repeated .livekit.StreamDestination add_destinations = 4;</code>
+     * @param \Livekit\StreamDestination[]|\Google\Protobuf\Internal\RepeatedField $var
+     * @return $this
+     */
+    public function setAddDestinations($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Livekit\StreamDestination::class);
+        $this->add_destinations = $arr;
 
         return $this;
     }

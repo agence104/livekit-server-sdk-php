@@ -16,13 +16,13 @@ use Google\Protobuf\Internal\GPBUtil;
 class STT extends \Google\Protobuf\Internal\Message
 {
     /**
-     * needs the RemoteSession; word error rate, pooled: word_errors / words
+     * needs the RemoteSession; word_errors / words
      *
      * Generated from protobuf field <code>optional float wer = 1;</code>
      */
     protected $wer = null;
     /**
-     * needs the RemoteSession; pooling stats: run WER = sum errors / sum words
+     * needs the RemoteSession
      *
      * Generated from protobuf field <code>optional uint32 words = 2;</code>
      */
@@ -34,7 +34,7 @@ class STT extends \Google\Protobuf\Internal\Message
      */
     protected $word_errors = null;
     /**
-     * needs the RemoteSession; character error rate, pooled
+     * needs the RemoteSession; char_errors / chars
      *
      * Generated from protobuf field <code>optional float cer = 4;</code>
      */
@@ -52,29 +52,41 @@ class STT extends \Google\Protobuf\Internal\Message
      */
     protected $char_errors = null;
     /**
-     * needs the RemoteSession; recall of uttered key entities (names, IDs, amounts)
+     * needs the RemoteSession; agent-reported STT/endpointing delay
      *
-     * Generated from protobuf field <code>optional float keyterm_recall = 5;</code>
+     * Generated from protobuf field <code>optional uint32 stt_delay_ms = 8;</code>
      */
-    protected $keyterm_recall = null;
+    protected $stt_delay_ms = null;
     /**
-     * needs the RemoteSession
+     * Key entities (names, IDs, amounts) the caller said. Needs the text judge.
      *
-     * Generated from protobuf field <code>optional uint32 keyterms_uttered = 6;</code>
+     * Generated from protobuf field <code>optional float entity_recognition = 11;</code>
      */
-    protected $keyterms_uttered = null;
+    protected $entity_recognition = null;
     /**
-     * needs the RemoteSession
-     *
-     * Generated from protobuf field <code>optional uint32 keyterms_recognized = 7;</code>
+     * Generated from protobuf field <code>optional uint32 entities_uttered = 12;</code>
      */
-    protected $keyterms_recognized = null;
+    protected $entities_uttered = null;
     /**
-     * needs the RemoteSession; agent-reported STT/endpointing delay, mean
-     *
-     * Generated from protobuf field <code>optional uint32 transcription_latency_ms = 8;</code>
+     * Generated from protobuf field <code>optional uint32 entities_recognized = 13;</code>
      */
-    protected $transcription_latency_ms = null;
+    protected $entities_recognized = null;
+    /**
+     * Retention: an entity is acquired at the first saying heard right, and
+     * these count only the sayings after that, so recall separates keeping an
+     * entity from ever getting it.
+     *
+     * Generated from protobuf field <code>optional float entity_recall = 14;</code>
+     */
+    protected $entity_recall = null;
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_uttered = 15;</code>
+     */
+    protected $entities_acquired_uttered = null;
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_recognized = 16;</code>
+     */
+    protected $entities_acquired_recognized = null;
 
     /**
      * Constructor.
@@ -83,25 +95,29 @@ class STT extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type float $wer
-     *           needs the RemoteSession; word error rate, pooled: word_errors / words
+     *           needs the RemoteSession; word_errors / words
      *     @type int $words
-     *           needs the RemoteSession; pooling stats: run WER = sum errors / sum words
+     *           needs the RemoteSession
      *     @type int $word_errors
      *           needs the RemoteSession
      *     @type float $cer
-     *           needs the RemoteSession; character error rate, pooled
+     *           needs the RemoteSession; char_errors / chars
      *     @type int $chars
      *           needs the RemoteSession
      *     @type int $char_errors
      *           needs the RemoteSession
-     *     @type float $keyterm_recall
-     *           needs the RemoteSession; recall of uttered key entities (names, IDs, amounts)
-     *     @type int $keyterms_uttered
-     *           needs the RemoteSession
-     *     @type int $keyterms_recognized
-     *           needs the RemoteSession
-     *     @type int $transcription_latency_ms
-     *           needs the RemoteSession; agent-reported STT/endpointing delay, mean
+     *     @type int $stt_delay_ms
+     *           needs the RemoteSession; agent-reported STT/endpointing delay
+     *     @type float $entity_recognition
+     *           Key entities (names, IDs, amounts) the caller said. Needs the text judge.
+     *     @type int $entities_uttered
+     *     @type int $entities_recognized
+     *     @type float $entity_recall
+     *           Retention: an entity is acquired at the first saying heard right, and
+     *           these count only the sayings after that, so recall separates keeping an
+     *           entity from ever getting it.
+     *     @type int $entities_acquired_uttered
+     *     @type int $entities_acquired_recognized
      * }
      */
     public function __construct($data = NULL) {
@@ -110,7 +126,7 @@ class STT extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; word error rate, pooled: word_errors / words
+     * needs the RemoteSession; word_errors / words
      *
      * Generated from protobuf field <code>optional float wer = 1;</code>
      * @return float
@@ -131,7 +147,7 @@ class STT extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; word error rate, pooled: word_errors / words
+     * needs the RemoteSession; word_errors / words
      *
      * Generated from protobuf field <code>optional float wer = 1;</code>
      * @param float $var
@@ -146,7 +162,7 @@ class STT extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; pooling stats: run WER = sum errors / sum words
+     * needs the RemoteSession
      *
      * Generated from protobuf field <code>optional uint32 words = 2;</code>
      * @return int
@@ -167,7 +183,7 @@ class STT extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; pooling stats: run WER = sum errors / sum words
+     * needs the RemoteSession
      *
      * Generated from protobuf field <code>optional uint32 words = 2;</code>
      * @param int $var
@@ -218,7 +234,7 @@ class STT extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; character error rate, pooled
+     * needs the RemoteSession; char_errors / chars
      *
      * Generated from protobuf field <code>optional float cer = 4;</code>
      * @return float
@@ -239,7 +255,7 @@ class STT extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; character error rate, pooled
+     * needs the RemoteSession; char_errors / chars
      *
      * Generated from protobuf field <code>optional float cer = 4;</code>
      * @param float $var
@@ -326,145 +342,241 @@ class STT extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; recall of uttered key entities (names, IDs, amounts)
+     * needs the RemoteSession; agent-reported STT/endpointing delay
      *
-     * Generated from protobuf field <code>optional float keyterm_recall = 5;</code>
-     * @return float
+     * Generated from protobuf field <code>optional uint32 stt_delay_ms = 8;</code>
+     * @return int
      */
-    public function getKeytermRecall()
+    public function getSttDelayMs()
     {
-        return isset($this->keyterm_recall) ? $this->keyterm_recall : 0.0;
+        return isset($this->stt_delay_ms) ? $this->stt_delay_ms : 0;
     }
 
-    public function hasKeytermRecall()
+    public function hasSttDelayMs()
     {
-        return isset($this->keyterm_recall);
+        return isset($this->stt_delay_ms);
     }
 
-    public function clearKeytermRecall()
+    public function clearSttDelayMs()
     {
-        unset($this->keyterm_recall);
+        unset($this->stt_delay_ms);
     }
 
     /**
-     * needs the RemoteSession; recall of uttered key entities (names, IDs, amounts)
+     * needs the RemoteSession; agent-reported STT/endpointing delay
      *
-     * Generated from protobuf field <code>optional float keyterm_recall = 5;</code>
+     * Generated from protobuf field <code>optional uint32 stt_delay_ms = 8;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setSttDelayMs($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->stt_delay_ms = $var;
+
+        return $this;
+    }
+
+    /**
+     * Key entities (names, IDs, amounts) the caller said. Needs the text judge.
+     *
+     * Generated from protobuf field <code>optional float entity_recognition = 11;</code>
+     * @return float
+     */
+    public function getEntityRecognition()
+    {
+        return isset($this->entity_recognition) ? $this->entity_recognition : 0.0;
+    }
+
+    public function hasEntityRecognition()
+    {
+        return isset($this->entity_recognition);
+    }
+
+    public function clearEntityRecognition()
+    {
+        unset($this->entity_recognition);
+    }
+
+    /**
+     * Key entities (names, IDs, amounts) the caller said. Needs the text judge.
+     *
+     * Generated from protobuf field <code>optional float entity_recognition = 11;</code>
      * @param float $var
      * @return $this
      */
-    public function setKeytermRecall($var)
+    public function setEntityRecognition($var)
     {
         GPBUtil::checkFloat($var);
-        $this->keyterm_recall = $var;
+        $this->entity_recognition = $var;
 
         return $this;
     }
 
     /**
-     * needs the RemoteSession
-     *
-     * Generated from protobuf field <code>optional uint32 keyterms_uttered = 6;</code>
+     * Generated from protobuf field <code>optional uint32 entities_uttered = 12;</code>
      * @return int
      */
-    public function getKeytermsUttered()
+    public function getEntitiesUttered()
     {
-        return isset($this->keyterms_uttered) ? $this->keyterms_uttered : 0;
+        return isset($this->entities_uttered) ? $this->entities_uttered : 0;
     }
 
-    public function hasKeytermsUttered()
+    public function hasEntitiesUttered()
     {
-        return isset($this->keyterms_uttered);
+        return isset($this->entities_uttered);
     }
 
-    public function clearKeytermsUttered()
+    public function clearEntitiesUttered()
     {
-        unset($this->keyterms_uttered);
+        unset($this->entities_uttered);
     }
 
     /**
-     * needs the RemoteSession
-     *
-     * Generated from protobuf field <code>optional uint32 keyterms_uttered = 6;</code>
+     * Generated from protobuf field <code>optional uint32 entities_uttered = 12;</code>
      * @param int $var
      * @return $this
      */
-    public function setKeytermsUttered($var)
+    public function setEntitiesUttered($var)
     {
         GPBUtil::checkUint32($var);
-        $this->keyterms_uttered = $var;
+        $this->entities_uttered = $var;
 
         return $this;
     }
 
     /**
-     * needs the RemoteSession
-     *
-     * Generated from protobuf field <code>optional uint32 keyterms_recognized = 7;</code>
+     * Generated from protobuf field <code>optional uint32 entities_recognized = 13;</code>
      * @return int
      */
-    public function getKeytermsRecognized()
+    public function getEntitiesRecognized()
     {
-        return isset($this->keyterms_recognized) ? $this->keyterms_recognized : 0;
+        return isset($this->entities_recognized) ? $this->entities_recognized : 0;
     }
 
-    public function hasKeytermsRecognized()
+    public function hasEntitiesRecognized()
     {
-        return isset($this->keyterms_recognized);
+        return isset($this->entities_recognized);
     }
 
-    public function clearKeytermsRecognized()
+    public function clearEntitiesRecognized()
     {
-        unset($this->keyterms_recognized);
+        unset($this->entities_recognized);
     }
 
     /**
-     * needs the RemoteSession
-     *
-     * Generated from protobuf field <code>optional uint32 keyterms_recognized = 7;</code>
+     * Generated from protobuf field <code>optional uint32 entities_recognized = 13;</code>
      * @param int $var
      * @return $this
      */
-    public function setKeytermsRecognized($var)
+    public function setEntitiesRecognized($var)
     {
         GPBUtil::checkUint32($var);
-        $this->keyterms_recognized = $var;
+        $this->entities_recognized = $var;
 
         return $this;
     }
 
     /**
-     * needs the RemoteSession; agent-reported STT/endpointing delay, mean
+     * Retention: an entity is acquired at the first saying heard right, and
+     * these count only the sayings after that, so recall separates keeping an
+     * entity from ever getting it.
      *
-     * Generated from protobuf field <code>optional uint32 transcription_latency_ms = 8;</code>
-     * @return int
+     * Generated from protobuf field <code>optional float entity_recall = 14;</code>
+     * @return float
      */
-    public function getTranscriptionLatencyMs()
+    public function getEntityRecall()
     {
-        return isset($this->transcription_latency_ms) ? $this->transcription_latency_ms : 0;
+        return isset($this->entity_recall) ? $this->entity_recall : 0.0;
     }
 
-    public function hasTranscriptionLatencyMs()
+    public function hasEntityRecall()
     {
-        return isset($this->transcription_latency_ms);
+        return isset($this->entity_recall);
     }
 
-    public function clearTranscriptionLatencyMs()
+    public function clearEntityRecall()
     {
-        unset($this->transcription_latency_ms);
+        unset($this->entity_recall);
     }
 
     /**
-     * needs the RemoteSession; agent-reported STT/endpointing delay, mean
+     * Retention: an entity is acquired at the first saying heard right, and
+     * these count only the sayings after that, so recall separates keeping an
+     * entity from ever getting it.
      *
-     * Generated from protobuf field <code>optional uint32 transcription_latency_ms = 8;</code>
+     * Generated from protobuf field <code>optional float entity_recall = 14;</code>
+     * @param float $var
+     * @return $this
+     */
+    public function setEntityRecall($var)
+    {
+        GPBUtil::checkFloat($var);
+        $this->entity_recall = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_uttered = 15;</code>
+     * @return int
+     */
+    public function getEntitiesAcquiredUttered()
+    {
+        return isset($this->entities_acquired_uttered) ? $this->entities_acquired_uttered : 0;
+    }
+
+    public function hasEntitiesAcquiredUttered()
+    {
+        return isset($this->entities_acquired_uttered);
+    }
+
+    public function clearEntitiesAcquiredUttered()
+    {
+        unset($this->entities_acquired_uttered);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_uttered = 15;</code>
      * @param int $var
      * @return $this
      */
-    public function setTranscriptionLatencyMs($var)
+    public function setEntitiesAcquiredUttered($var)
     {
         GPBUtil::checkUint32($var);
-        $this->transcription_latency_ms = $var;
+        $this->entities_acquired_uttered = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_recognized = 16;</code>
+     * @return int
+     */
+    public function getEntitiesAcquiredRecognized()
+    {
+        return isset($this->entities_acquired_recognized) ? $this->entities_acquired_recognized : 0;
+    }
+
+    public function hasEntitiesAcquiredRecognized()
+    {
+        return isset($this->entities_acquired_recognized);
+    }
+
+    public function clearEntitiesAcquiredRecognized()
+    {
+        unset($this->entities_acquired_recognized);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_recognized = 16;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setEntitiesAcquiredRecognized($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->entities_acquired_recognized = $var;
 
         return $this;
     }

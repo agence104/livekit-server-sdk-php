@@ -17,11 +17,13 @@ use Google\Protobuf\Internal\GPBUtil;
 class MediaSource extends \Google\Protobuf\Internal\Message
 {
     /**
-     * TODO: DataConfig data = 4;
-     *
      * Generated from protobuf field <code>.livekit.AudioConfig audio = 3;</code>
      */
     protected $audio = null;
+    /**
+     * Generated from protobuf field <code>.livekit.DataConfig data = 4;</code>
+     */
+    protected $data = null;
     protected $video;
 
     /**
@@ -32,8 +34,10 @@ class MediaSource extends \Google\Protobuf\Internal\Message
      *
      *     @type string $video_track_id
      *     @type \Livekit\ParticipantVideo $participant_video
+     *     @type \Livekit\VideoConfig $videos
+     *           Multiple independent video tracks; requires an MCAP file output
      *     @type \Livekit\AudioConfig $audio
-     *           TODO: DataConfig data = 4;
+     *     @type \Livekit\DataConfig $data
      * }
      */
     public function __construct($data = NULL) {
@@ -96,8 +100,37 @@ class MediaSource extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * TODO: DataConfig data = 4;
+     * Multiple independent video tracks; requires an MCAP file output
      *
+     * Generated from protobuf field <code>.livekit.VideoConfig videos = 5;</code>
+     * @return \Livekit\VideoConfig|null
+     */
+    public function getVideos()
+    {
+        return $this->readOneof(5);
+    }
+
+    public function hasVideos()
+    {
+        return $this->hasOneof(5);
+    }
+
+    /**
+     * Multiple independent video tracks; requires an MCAP file output
+     *
+     * Generated from protobuf field <code>.livekit.VideoConfig videos = 5;</code>
+     * @param \Livekit\VideoConfig $var
+     * @return $this
+     */
+    public function setVideos($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\VideoConfig::class);
+        $this->writeOneof(5, $var);
+
+        return $this;
+    }
+
+    /**
      * Generated from protobuf field <code>.livekit.AudioConfig audio = 3;</code>
      * @return \Livekit\AudioConfig|null
      */
@@ -117,8 +150,6 @@ class MediaSource extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * TODO: DataConfig data = 4;
-     *
      * Generated from protobuf field <code>.livekit.AudioConfig audio = 3;</code>
      * @param \Livekit\AudioConfig $var
      * @return $this
@@ -127,6 +158,38 @@ class MediaSource extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Livekit\AudioConfig::class);
         $this->audio = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>.livekit.DataConfig data = 4;</code>
+     * @return \Livekit\DataConfig|null
+     */
+    public function getData()
+    {
+        return $this->data;
+    }
+
+    public function hasData()
+    {
+        return isset($this->data);
+    }
+
+    public function clearData()
+    {
+        unset($this->data);
+    }
+
+    /**
+     * Generated from protobuf field <code>.livekit.DataConfig data = 4;</code>
+     * @param \Livekit\DataConfig $var
+     * @return $this
+     */
+    public function setData($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\DataConfig::class);
+        $this->data = $var;
 
         return $this;
     }

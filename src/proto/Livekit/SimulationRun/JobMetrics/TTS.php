@@ -9,18 +9,12 @@ use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
 
 /**
- * The agent's voice. audio only.
+ * The agent's voice. Audio only.
  *
  * Generated from protobuf message <code>livekit.SimulationRun.JobMetrics.TTS</code>
  */
 class TTS extends \Google\Protobuf\Internal\Message
 {
-    /**
-     * needs the RemoteSession
-     *
-     * Generated from protobuf field <code>optional uint32 ttfa_ms = 1;</code>
-     */
-    protected $ttfa_ms = null;
     /**
      * needs the RemoteSession; provider byte-level TTFB
      *
@@ -28,7 +22,7 @@ class TTS extends \Google\Protobuf\Internal\Message
      */
     protected $ttfb_ms = null;
     /**
-     * needs the RemoteSession; word error rate, pooled: word_errors / words
+     * needs the RemoteSession; word_errors / words
      *
      * Generated from protobuf field <code>optional float wer = 3;</code>
      */
@@ -46,7 +40,7 @@ class TTS extends \Google\Protobuf\Internal\Message
      */
     protected $word_errors = null;
     /**
-     * needs the RemoteSession; character error rate, pooled
+     * needs the RemoteSession; char_errors / chars
      *
      * Generated from protobuf field <code>optional float cer = 9;</code>
      */
@@ -64,35 +58,33 @@ class TTS extends \Google\Protobuf\Internal\Message
      */
     protected $char_errors = null;
     /**
-     * speaking rate; conversational English ~110-150
+     * Key entities the agent said, as the caller heard them. Needs the text judge.
      *
-     * Generated from protobuf field <code>optional float speech_rate_wpm = 4;</code>
+     * Generated from protobuf field <code>optional float entity_recognition = 14;</code>
      */
-    protected $speech_rate_wpm = null;
+    protected $entity_recognition = null;
     /**
-     * pooling stats for speech_rate_wpm: raw heard words (not WER tokens)
-     *
-     * Generated from protobuf field <code>optional uint32 heard_words = 12;</code>
+     * Generated from protobuf field <code>optional uint32 entities_uttered = 15;</code>
      */
-    protected $heard_words = null;
+    protected $entities_uttered = null;
     /**
-     * agent voiced time, sum of raw VAD segments
-     *
-     * Generated from protobuf field <code>optional uint32 speech_ms = 13;</code>
+     * Generated from protobuf field <code>optional uint32 entities_recognized = 16;</code>
      */
-    protected $speech_ms = null;
+    protected $entities_recognized = null;
     /**
-     * needs the audio judge; judged 0-1: prosody / expressiveness
+     * acquired_recognized / acquired_uttered
      *
-     * Generated from protobuf field <code>optional float naturalness_score = 5;</code>
+     * Generated from protobuf field <code>optional float entity_recall = 17;</code>
      */
-    protected $naturalness_score = null;
+    protected $entity_recall = null;
     /**
-     * needs the audio judge; judged 0-1: key entities audibly intact
-     *
-     * Generated from protobuf field <code>optional float enunciation_score = 6;</code>
+     * Generated from protobuf field <code>optional uint32 entities_acquired_uttered = 18;</code>
      */
-    protected $enunciation_score = null;
+    protected $entities_acquired_uttered = null;
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_recognized = 19;</code>
+     */
+    protected $entities_acquired_recognized = null;
 
     /**
      * Constructor.
@@ -100,73 +92,33 @@ class TTS extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type int $ttfa_ms
-     *           needs the RemoteSession
      *     @type int $ttfb_ms
      *           needs the RemoteSession; provider byte-level TTFB
      *     @type float $wer
-     *           needs the RemoteSession; word error rate, pooled: word_errors / words
+     *           needs the RemoteSession; word_errors / words
      *     @type int $words
      *           needs the RemoteSession
      *     @type int $word_errors
      *           needs the RemoteSession
      *     @type float $cer
-     *           needs the RemoteSession; character error rate, pooled
+     *           needs the RemoteSession; char_errors / chars
      *     @type int $chars
      *           needs the RemoteSession
      *     @type int $char_errors
      *           needs the RemoteSession
-     *     @type float $speech_rate_wpm
-     *           speaking rate; conversational English ~110-150
-     *     @type int $heard_words
-     *           pooling stats for speech_rate_wpm: raw heard words (not WER tokens)
-     *     @type int $speech_ms
-     *           agent voiced time, sum of raw VAD segments
-     *     @type float $naturalness_score
-     *           needs the audio judge; judged 0-1: prosody / expressiveness
-     *     @type float $enunciation_score
-     *           needs the audio judge; judged 0-1: key entities audibly intact
+     *     @type float $entity_recognition
+     *           Key entities the agent said, as the caller heard them. Needs the text judge.
+     *     @type int $entities_uttered
+     *     @type int $entities_recognized
+     *     @type float $entity_recall
+     *           acquired_recognized / acquired_uttered
+     *     @type int $entities_acquired_uttered
+     *     @type int $entities_acquired_recognized
      * }
      */
     public function __construct($data = NULL) {
         \GPBMetadata\LivekitAgentSimulation::initOnce();
         parent::__construct($data);
-    }
-
-    /**
-     * needs the RemoteSession
-     *
-     * Generated from protobuf field <code>optional uint32 ttfa_ms = 1;</code>
-     * @return int
-     */
-    public function getTtfaMs()
-    {
-        return isset($this->ttfa_ms) ? $this->ttfa_ms : 0;
-    }
-
-    public function hasTtfaMs()
-    {
-        return isset($this->ttfa_ms);
-    }
-
-    public function clearTtfaMs()
-    {
-        unset($this->ttfa_ms);
-    }
-
-    /**
-     * needs the RemoteSession
-     *
-     * Generated from protobuf field <code>optional uint32 ttfa_ms = 1;</code>
-     * @param int $var
-     * @return $this
-     */
-    public function setTtfaMs($var)
-    {
-        GPBUtil::checkUint32($var);
-        $this->ttfa_ms = $var;
-
-        return $this;
     }
 
     /**
@@ -206,7 +158,7 @@ class TTS extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; word error rate, pooled: word_errors / words
+     * needs the RemoteSession; word_errors / words
      *
      * Generated from protobuf field <code>optional float wer = 3;</code>
      * @return float
@@ -227,7 +179,7 @@ class TTS extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; word error rate, pooled: word_errors / words
+     * needs the RemoteSession; word_errors / words
      *
      * Generated from protobuf field <code>optional float wer = 3;</code>
      * @param float $var
@@ -314,7 +266,7 @@ class TTS extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; character error rate, pooled
+     * needs the RemoteSession; char_errors / chars
      *
      * Generated from protobuf field <code>optional float cer = 9;</code>
      * @return float
@@ -335,7 +287,7 @@ class TTS extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; character error rate, pooled
+     * needs the RemoteSession; char_errors / chars
      *
      * Generated from protobuf field <code>optional float cer = 9;</code>
      * @param float $var
@@ -422,181 +374,201 @@ class TTS extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * speaking rate; conversational English ~110-150
+     * Key entities the agent said, as the caller heard them. Needs the text judge.
      *
-     * Generated from protobuf field <code>optional float speech_rate_wpm = 4;</code>
+     * Generated from protobuf field <code>optional float entity_recognition = 14;</code>
      * @return float
      */
-    public function getSpeechRateWpm()
+    public function getEntityRecognition()
     {
-        return isset($this->speech_rate_wpm) ? $this->speech_rate_wpm : 0.0;
+        return isset($this->entity_recognition) ? $this->entity_recognition : 0.0;
     }
 
-    public function hasSpeechRateWpm()
+    public function hasEntityRecognition()
     {
-        return isset($this->speech_rate_wpm);
+        return isset($this->entity_recognition);
     }
 
-    public function clearSpeechRateWpm()
+    public function clearEntityRecognition()
     {
-        unset($this->speech_rate_wpm);
+        unset($this->entity_recognition);
     }
 
     /**
-     * speaking rate; conversational English ~110-150
+     * Key entities the agent said, as the caller heard them. Needs the text judge.
      *
-     * Generated from protobuf field <code>optional float speech_rate_wpm = 4;</code>
+     * Generated from protobuf field <code>optional float entity_recognition = 14;</code>
      * @param float $var
      * @return $this
      */
-    public function setSpeechRateWpm($var)
+    public function setEntityRecognition($var)
     {
         GPBUtil::checkFloat($var);
-        $this->speech_rate_wpm = $var;
+        $this->entity_recognition = $var;
 
         return $this;
     }
 
     /**
-     * pooling stats for speech_rate_wpm: raw heard words (not WER tokens)
-     *
-     * Generated from protobuf field <code>optional uint32 heard_words = 12;</code>
+     * Generated from protobuf field <code>optional uint32 entities_uttered = 15;</code>
      * @return int
      */
-    public function getHeardWords()
+    public function getEntitiesUttered()
     {
-        return isset($this->heard_words) ? $this->heard_words : 0;
+        return isset($this->entities_uttered) ? $this->entities_uttered : 0;
     }
 
-    public function hasHeardWords()
+    public function hasEntitiesUttered()
     {
-        return isset($this->heard_words);
+        return isset($this->entities_uttered);
     }
 
-    public function clearHeardWords()
+    public function clearEntitiesUttered()
     {
-        unset($this->heard_words);
+        unset($this->entities_uttered);
     }
 
     /**
-     * pooling stats for speech_rate_wpm: raw heard words (not WER tokens)
-     *
-     * Generated from protobuf field <code>optional uint32 heard_words = 12;</code>
+     * Generated from protobuf field <code>optional uint32 entities_uttered = 15;</code>
      * @param int $var
      * @return $this
      */
-    public function setHeardWords($var)
+    public function setEntitiesUttered($var)
     {
         GPBUtil::checkUint32($var);
-        $this->heard_words = $var;
+        $this->entities_uttered = $var;
 
         return $this;
     }
 
     /**
-     * agent voiced time, sum of raw VAD segments
-     *
-     * Generated from protobuf field <code>optional uint32 speech_ms = 13;</code>
+     * Generated from protobuf field <code>optional uint32 entities_recognized = 16;</code>
      * @return int
      */
-    public function getSpeechMs()
+    public function getEntitiesRecognized()
     {
-        return isset($this->speech_ms) ? $this->speech_ms : 0;
+        return isset($this->entities_recognized) ? $this->entities_recognized : 0;
     }
 
-    public function hasSpeechMs()
+    public function hasEntitiesRecognized()
     {
-        return isset($this->speech_ms);
+        return isset($this->entities_recognized);
     }
 
-    public function clearSpeechMs()
+    public function clearEntitiesRecognized()
     {
-        unset($this->speech_ms);
+        unset($this->entities_recognized);
     }
 
     /**
-     * agent voiced time, sum of raw VAD segments
-     *
-     * Generated from protobuf field <code>optional uint32 speech_ms = 13;</code>
+     * Generated from protobuf field <code>optional uint32 entities_recognized = 16;</code>
      * @param int $var
      * @return $this
      */
-    public function setSpeechMs($var)
+    public function setEntitiesRecognized($var)
     {
         GPBUtil::checkUint32($var);
-        $this->speech_ms = $var;
+        $this->entities_recognized = $var;
 
         return $this;
     }
 
     /**
-     * needs the audio judge; judged 0-1: prosody / expressiveness
+     * acquired_recognized / acquired_uttered
      *
-     * Generated from protobuf field <code>optional float naturalness_score = 5;</code>
+     * Generated from protobuf field <code>optional float entity_recall = 17;</code>
      * @return float
      */
-    public function getNaturalnessScore()
+    public function getEntityRecall()
     {
-        return isset($this->naturalness_score) ? $this->naturalness_score : 0.0;
+        return isset($this->entity_recall) ? $this->entity_recall : 0.0;
     }
 
-    public function hasNaturalnessScore()
+    public function hasEntityRecall()
     {
-        return isset($this->naturalness_score);
+        return isset($this->entity_recall);
     }
 
-    public function clearNaturalnessScore()
+    public function clearEntityRecall()
     {
-        unset($this->naturalness_score);
+        unset($this->entity_recall);
     }
 
     /**
-     * needs the audio judge; judged 0-1: prosody / expressiveness
+     * acquired_recognized / acquired_uttered
      *
-     * Generated from protobuf field <code>optional float naturalness_score = 5;</code>
+     * Generated from protobuf field <code>optional float entity_recall = 17;</code>
      * @param float $var
      * @return $this
      */
-    public function setNaturalnessScore($var)
+    public function setEntityRecall($var)
     {
         GPBUtil::checkFloat($var);
-        $this->naturalness_score = $var;
+        $this->entity_recall = $var;
 
         return $this;
     }
 
     /**
-     * needs the audio judge; judged 0-1: key entities audibly intact
-     *
-     * Generated from protobuf field <code>optional float enunciation_score = 6;</code>
-     * @return float
+     * Generated from protobuf field <code>optional uint32 entities_acquired_uttered = 18;</code>
+     * @return int
      */
-    public function getEnunciationScore()
+    public function getEntitiesAcquiredUttered()
     {
-        return isset($this->enunciation_score) ? $this->enunciation_score : 0.0;
+        return isset($this->entities_acquired_uttered) ? $this->entities_acquired_uttered : 0;
     }
 
-    public function hasEnunciationScore()
+    public function hasEntitiesAcquiredUttered()
     {
-        return isset($this->enunciation_score);
+        return isset($this->entities_acquired_uttered);
     }
 
-    public function clearEnunciationScore()
+    public function clearEntitiesAcquiredUttered()
     {
-        unset($this->enunciation_score);
+        unset($this->entities_acquired_uttered);
     }
 
     /**
-     * needs the audio judge; judged 0-1: key entities audibly intact
-     *
-     * Generated from protobuf field <code>optional float enunciation_score = 6;</code>
-     * @param float $var
+     * Generated from protobuf field <code>optional uint32 entities_acquired_uttered = 18;</code>
+     * @param int $var
      * @return $this
      */
-    public function setEnunciationScore($var)
+    public function setEntitiesAcquiredUttered($var)
     {
-        GPBUtil::checkFloat($var);
-        $this->enunciation_score = $var;
+        GPBUtil::checkUint32($var);
+        $this->entities_acquired_uttered = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_recognized = 19;</code>
+     * @return int
+     */
+    public function getEntitiesAcquiredRecognized()
+    {
+        return isset($this->entities_acquired_recognized) ? $this->entities_acquired_recognized : 0;
+    }
+
+    public function hasEntitiesAcquiredRecognized()
+    {
+        return isset($this->entities_acquired_recognized);
+    }
+
+    public function clearEntitiesAcquiredRecognized()
+    {
+        unset($this->entities_acquired_recognized);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional uint32 entities_acquired_recognized = 19;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setEntitiesAcquiredRecognized($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->entities_acquired_recognized = $var;
 
         return $this;
     }

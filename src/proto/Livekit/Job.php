@@ -66,6 +66,19 @@ class Job extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool enable_redaction = 13;</code>
      */
     protected $enable_redaction = false;
+    /**
+     * when the server created the job, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 created_at = 14;</code>
+     */
+    protected $created_at = 0;
+    /**
+     * The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
+     * call reads and writes. Empty means the call keeps no durable thread.
+     *
+     * Generated from protobuf field <code>string thread_id = 15;</code>
+     */
+    protected $thread_id = '';
 
     /**
      * Constructor.
@@ -86,6 +99,11 @@ class Job extends \Google\Protobuf\Internal\Message
      *     @type string $deployment
      *     @type array|\Google\Protobuf\Internal\MapField $attributes
      *     @type bool $enable_redaction
+     *     @type int|string $created_at
+     *           when the server created the job, in Unix nanoseconds
+     *     @type string $thread_id
+     *           The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
+     *           call reads and writes. Empty means the call keeps no durable thread.
      * }
      */
     public function __construct($data = NULL) {
@@ -409,6 +427,60 @@ class Job extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->enable_redaction = $var;
+
+        return $this;
+    }
+
+    /**
+     * when the server created the job, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 created_at = 14;</code>
+     * @return int|string
+     */
+    public function getCreatedAt()
+    {
+        return $this->created_at;
+    }
+
+    /**
+     * when the server created the job, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 created_at = 14;</code>
+     * @param int|string $var
+     * @return $this
+     */
+    public function setCreatedAt($var)
+    {
+        GPBUtil::checkInt64($var);
+        $this->created_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
+     * call reads and writes. Empty means the call keeps no durable thread.
+     *
+     * Generated from protobuf field <code>string thread_id = 15;</code>
+     * @return string
+     */
+    public function getThreadId()
+    {
+        return $this->thread_id;
+    }
+
+    /**
+     * The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
+     * call reads and writes. Empty means the call keeps no durable thread.
+     *
+     * Generated from protobuf field <code>string thread_id = 15;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setThreadId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->thread_id = $var;
 
         return $this;
     }

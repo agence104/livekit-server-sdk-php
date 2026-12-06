@@ -24,7 +24,6 @@ interface Egress
 
     /**
      * Update url/template or stream outputs
-     * rpc UpdateEgress(UpdateEgressRequest) returns (EgressInfo);
      *
      * Generated from protobuf method <code>livekit.Egress/UpdateLayout</code>
      *

@@ -16,7 +16,7 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
     /**
      * one of room_started, room_finished, participant_joined, participant_left, participant_connection_aborted,
      * track_published, track_unpublished, egress_started, egress_updated, egress_ended,
-     * ingress_started, ingress_ended
+     * ingress_started, ingress_ended, agent_job_pending, agent_job_started, agent_job_ended
      *
      * Generated from protobuf field <code>string event = 1;</code>
      */
@@ -50,6 +50,12 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
      */
     protected $track = null;
     /**
+     * set when event is agent_job_*
+     *
+     * Generated from protobuf field <code>.livekit.Job job = 12;</code>
+     */
+    protected $job = null;
+    /**
      * unique event uuid
      *
      * Generated from protobuf field <code>string id = 6;</code>
@@ -66,6 +72,12 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
      * @deprecated
      */
     protected $num_dropped = 0;
+    /**
+     * set when event is room_finished
+     *
+     * Generated from protobuf field <code>.livekit.RoomEndReason room_end_reason = 13;</code>
+     */
+    protected $room_end_reason = 0;
 
     /**
      * Constructor.
@@ -76,7 +88,7 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
      *     @type string $event
      *           one of room_started, room_finished, participant_joined, participant_left, participant_connection_aborted,
      *           track_published, track_unpublished, egress_started, egress_updated, egress_ended,
-     *           ingress_started, ingress_ended
+     *           ingress_started, ingress_ended, agent_job_pending, agent_job_started, agent_job_ended
      *     @type \Livekit\Room $room
      *     @type \Livekit\ParticipantInfo $participant
      *           set when event is participant_* or track_*
@@ -86,11 +98,15 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
      *           set when event is ingress_*
      *     @type \Livekit\TrackInfo $track
      *           set when event is track_*
+     *     @type \Livekit\Job $job
+     *           set when event is agent_job_*
      *     @type string $id
      *           unique event uuid
      *     @type int|string $created_at
      *           timestamp in seconds
      *     @type int $num_dropped
+     *     @type int $room_end_reason
+     *           set when event is room_finished
      * }
      */
     public function __construct($data = NULL) {
@@ -101,7 +117,7 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
     /**
      * one of room_started, room_finished, participant_joined, participant_left, participant_connection_aborted,
      * track_published, track_unpublished, egress_started, egress_updated, egress_ended,
-     * ingress_started, ingress_ended
+     * ingress_started, ingress_ended, agent_job_pending, agent_job_started, agent_job_ended
      *
      * Generated from protobuf field <code>string event = 1;</code>
      * @return string
@@ -114,7 +130,7 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
     /**
      * one of room_started, room_finished, participant_joined, participant_left, participant_connection_aborted,
      * track_published, track_unpublished, egress_started, egress_updated, egress_ended,
-     * ingress_started, ingress_ended
+     * ingress_started, ingress_ended, agent_job_pending, agent_job_started, agent_job_ended
      *
      * Generated from protobuf field <code>string event = 1;</code>
      * @param string $var
@@ -305,6 +321,42 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
     }
 
     /**
+     * set when event is agent_job_*
+     *
+     * Generated from protobuf field <code>.livekit.Job job = 12;</code>
+     * @return \Livekit\Job|null
+     */
+    public function getJob()
+    {
+        return $this->job;
+    }
+
+    public function hasJob()
+    {
+        return isset($this->job);
+    }
+
+    public function clearJob()
+    {
+        unset($this->job);
+    }
+
+    /**
+     * set when event is agent_job_*
+     *
+     * Generated from protobuf field <code>.livekit.Job job = 12;</code>
+     * @param \Livekit\Job $var
+     * @return $this
+     */
+    public function setJob($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\Job::class);
+        $this->job = $var;
+
+        return $this;
+    }
+
+    /**
      * unique event uuid
      *
      * Generated from protobuf field <code>string id = 6;</code>
@@ -378,6 +430,32 @@ class WebhookEvent extends \Google\Protobuf\Internal\Message
         @trigger_error('num_dropped is deprecated.', E_USER_DEPRECATED);
         GPBUtil::checkInt32($var);
         $this->num_dropped = $var;
+
+        return $this;
+    }
+
+    /**
+     * set when event is room_finished
+     *
+     * Generated from protobuf field <code>.livekit.RoomEndReason room_end_reason = 13;</code>
+     * @return int
+     */
+    public function getRoomEndReason()
+    {
+        return $this->room_end_reason;
+    }
+
+    /**
+     * set when event is room_finished
+     *
+     * Generated from protobuf field <code>.livekit.RoomEndReason room_end_reason = 13;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setRoomEndReason($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\RoomEndReason::class);
+        $this->room_end_reason = $var;
 
         return $this;
     }

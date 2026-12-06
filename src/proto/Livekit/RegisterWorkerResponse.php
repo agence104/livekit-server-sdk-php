@@ -21,6 +21,12 @@ class RegisterWorkerResponse extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.livekit.ServerInfo server_info = 3;</code>
      */
     protected $server_info = null;
+    /**
+     * present iff the registration carried endpoints and the server supports the data plane
+     *
+     * Generated from protobuf field <code>.livekit.AgentHttp.AgentEndpointSettings endpoint_settings = 4;</code>
+     */
+    protected $endpoint_settings = null;
 
     /**
      * Constructor.
@@ -30,6 +36,8 @@ class RegisterWorkerResponse extends \Google\Protobuf\Internal\Message
      *
      *     @type string $worker_id
      *     @type \Livekit\ServerInfo $server_info
+     *     @type \Livekit\AgentHttp\AgentEndpointSettings $endpoint_settings
+     *           present iff the registration carried endpoints and the server supports the data plane
      * }
      */
     public function __construct($data = NULL) {
@@ -87,6 +95,42 @@ class RegisterWorkerResponse extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Livekit\ServerInfo::class);
         $this->server_info = $var;
+
+        return $this;
+    }
+
+    /**
+     * present iff the registration carried endpoints and the server supports the data plane
+     *
+     * Generated from protobuf field <code>.livekit.AgentHttp.AgentEndpointSettings endpoint_settings = 4;</code>
+     * @return \Livekit\AgentHttp\AgentEndpointSettings|null
+     */
+    public function getEndpointSettings()
+    {
+        return $this->endpoint_settings;
+    }
+
+    public function hasEndpointSettings()
+    {
+        return isset($this->endpoint_settings);
+    }
+
+    public function clearEndpointSettings()
+    {
+        unset($this->endpoint_settings);
+    }
+
+    /**
+     * present iff the registration carried endpoints and the server supports the data plane
+     *
+     * Generated from protobuf field <code>.livekit.AgentHttp.AgentEndpointSettings endpoint_settings = 4;</code>
+     * @param \Livekit\AgentHttp\AgentEndpointSettings $var
+     * @return $this
+     */
+    public function setEndpointSettings($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\AgentHttp\AgentEndpointSettings::class);
+        $this->endpoint_settings = $var;
 
         return $this;
     }

@@ -52,6 +52,15 @@ interface AgentSimulation
     /**
      *
      *
+     * Generated from protobuf method <code>livekit.AgentSimulation/CountSimulationRuns</code>
+     *
+     * @throws \Twirp\Error
+     */
+    public function CountSimulationRuns(array $ctx, \Livekit\SimulationRun\Counts\Request $req): \Livekit\SimulationRun\Counts\Response;
+
+    /**
+     *
+     *
      * Generated from protobuf method <code>livekit.AgentSimulation/CancelSimulationRun</code>
      *
      * @throws \Twirp\Error

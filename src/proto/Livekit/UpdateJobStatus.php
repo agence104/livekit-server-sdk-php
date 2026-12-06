@@ -29,6 +29,12 @@ class UpdateJobStatus extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string error = 3;</code>
      */
     protected $error = '';
+    /**
+     * set once the agent has connected to the room
+     *
+     * Generated from protobuf field <code>.livekit.JobJoinTiming join_timing = 4;</code>
+     */
+    protected $join_timing = null;
 
     /**
      * Constructor.
@@ -41,6 +47,8 @@ class UpdateJobStatus extends \Google\Protobuf\Internal\Message
      *           The worker can indicate the job end by either specifying SUCCESS or FAILED
      *     @type string $error
      *           metadata shown on the dashboard, useful for debugging
+     *     @type \Livekit\JobJoinTiming $join_timing
+     *           set once the agent has connected to the room
      * }
      */
     public function __construct($data = NULL) {
@@ -118,6 +126,42 @@ class UpdateJobStatus extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->error = $var;
+
+        return $this;
+    }
+
+    /**
+     * set once the agent has connected to the room
+     *
+     * Generated from protobuf field <code>.livekit.JobJoinTiming join_timing = 4;</code>
+     * @return \Livekit\JobJoinTiming|null
+     */
+    public function getJoinTiming()
+    {
+        return $this->join_timing;
+    }
+
+    public function hasJoinTiming()
+    {
+        return isset($this->join_timing);
+    }
+
+    public function clearJoinTiming()
+    {
+        unset($this->join_timing);
+    }
+
+    /**
+     * set once the agent has connected to the room
+     *
+     * Generated from protobuf field <code>.livekit.JobJoinTiming join_timing = 4;</code>
+     * @param \Livekit\JobJoinTiming $var
+     * @return $this
+     */
+    public function setJoinTiming($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\JobJoinTiming::class);
+        $this->join_timing = $var;
 
         return $this;
     }

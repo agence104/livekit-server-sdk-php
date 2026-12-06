@@ -33,6 +33,10 @@ class UpdatePhoneNumberRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>optional string sip_dispatch_rule_id = 3 [(.logger.name) = "sipDispatchRuleID"];</code>
      */
     protected $sip_dispatch_rule_id = null;
+    /**
+     * Generated from protobuf field <code>optional string name = 4;</code>
+     */
+    protected $name = null;
 
     /**
      * Constructor.
@@ -46,6 +50,7 @@ class UpdatePhoneNumberRequest extends \Google\Protobuf\Internal\Message
      *           Use phone number string for lookup
      *     @type string $sip_dispatch_rule_id
      *           SIP dispatch rule ID to assign to the phone number
+     *     @type string $name
      * }
      */
     public function __construct($data = NULL) {
@@ -157,6 +162,38 @@ class UpdatePhoneNumberRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->sip_dispatch_rule_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional string name = 4;</code>
+     * @return string
+     */
+    public function getName()
+    {
+        return isset($this->name) ? $this->name : '';
+    }
+
+    public function hasName()
+    {
+        return isset($this->name);
+    }
+
+    public function clearName()
+    {
+        unset($this->name);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional string name = 4;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setName($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->name = $var;
 
         return $this;
     }

@@ -32,7 +32,7 @@ class RoomConfiguration extends \Google\Protobuf\Internal\Message
      */
     protected $departure_timeout = 0;
     /**
-     * limit number of participants that can be in a room, excluding Egress and Ingress participants
+     * limit number of participants that can be in a room, excluding Egress and Agent participants
      *
      * Generated from protobuf field <code>uint32 max_participants = 4;</code>
      */
@@ -92,7 +92,7 @@ class RoomConfiguration extends \Google\Protobuf\Internal\Message
      *     @type int $departure_timeout
      *           number of seconds to keep the room open after everyone leaves
      *     @type int $max_participants
-     *           limit number of participants that can be in a room, excluding Egress and Ingress participants
+     *           limit number of participants that can be in a room, excluding Egress and Agent participants
      *     @type string $metadata
      *           metadata of room
      *     @type \Livekit\RoomEgress $egress
@@ -193,7 +193,7 @@ class RoomConfiguration extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * limit number of participants that can be in a room, excluding Egress and Ingress participants
+     * limit number of participants that can be in a room, excluding Egress and Agent participants
      *
      * Generated from protobuf field <code>uint32 max_participants = 4;</code>
      * @return int
@@ -204,7 +204,7 @@ class RoomConfiguration extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * limit number of participants that can be in a room, excluding Egress and Ingress participants
+     * limit number of participants that can be in a room, excluding Egress and Agent participants
      *
      * Generated from protobuf field <code>uint32 max_participants = 4;</code>
      * @param int $var

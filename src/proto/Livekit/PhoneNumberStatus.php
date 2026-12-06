@@ -38,7 +38,7 @@ class PhoneNumberStatus
      */
     const PHONE_NUMBER_STATUS_RELEASED = 3;
     /**
-     * Number is offline (not associated with any dispatch rule)
+     * Number is offline (provider is unreachable)
      *
      * Generated from protobuf enum <code>PHONE_NUMBER_STATUS_OFFLINE = 4;</code>
      */

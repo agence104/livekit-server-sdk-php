@@ -29,7 +29,7 @@ class Scenario extends \Google\Protobuf\Internal\Message
      */
     protected $agent_expectations = '';
     /**
-     * Set as participant attributes on the simulation participant's access token.
+     * Surfaced to the agent under test as SimulationContext scenario tags.
      *
      * Generated from protobuf field <code>map<string, string> tags = 4;</code>
      */
@@ -41,6 +41,13 @@ class Scenario extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string userdata = 5;</code>
      */
     protected $userdata = '';
+    /**
+     * SCN_-prefixed guid. Stable across edits to label, instructions, or
+     * expectations, so runs of the same scenario can be correlated over time.
+     *
+     * Generated from protobuf field <code>string id = 6;</code>
+     */
+    protected $id = '';
 
     /**
      * Constructor.
@@ -52,10 +59,13 @@ class Scenario extends \Google\Protobuf\Internal\Message
      *     @type string $instructions
      *     @type string $agent_expectations
      *     @type array|\Google\Protobuf\Internal\MapField $tags
-     *           Set as participant attributes on the simulation participant's access token.
+     *           Surfaced to the agent under test as SimulationContext scenario tags.
      *     @type string $userdata
      *           Arbitrary JSON-encoded object, surfaced to the agent under test as
      *           SimulationContext userdata (e.g. inputs and benchmark target state).
+     *     @type string $id
+     *           SCN_-prefixed guid. Stable across edits to label, instructions, or
+     *           expectations, so runs of the same scenario can be correlated over time.
      * }
      */
     public function __construct($data = NULL) {
@@ -130,7 +140,7 @@ class Scenario extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Set as participant attributes on the simulation participant's access token.
+     * Surfaced to the agent under test as SimulationContext scenario tags.
      *
      * Generated from protobuf field <code>map<string, string> tags = 4;</code>
      * @return \Google\Protobuf\Internal\MapField
@@ -141,7 +151,7 @@ class Scenario extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Set as participant attributes on the simulation participant's access token.
+     * Surfaced to the agent under test as SimulationContext scenario tags.
      *
      * Generated from protobuf field <code>map<string, string> tags = 4;</code>
      * @param array|\Google\Protobuf\Internal\MapField $var
@@ -179,6 +189,34 @@ class Scenario extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->userdata = $var;
+
+        return $this;
+    }
+
+    /**
+     * SCN_-prefixed guid. Stable across edits to label, instructions, or
+     * expectations, so runs of the same scenario can be correlated over time.
+     *
+     * Generated from protobuf field <code>string id = 6;</code>
+     * @return string
+     */
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    /**
+     * SCN_-prefixed guid. Stable across edits to label, instructions, or
+     * expectations, so runs of the same scenario can be correlated over time.
+     *
+     * Generated from protobuf field <code>string id = 6;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->id = $var;
 
         return $this;
     }

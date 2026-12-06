@@ -22,8 +22,8 @@ class Sensitivity
      * User-identifying or user-controlled data: display names, phone numbers,
      * metadata, attributes, custom headers, auth usernames, semi-public account
      * identifiers (AWS role ARNs, Azure account names).
-     * Redacted by logger.Proto(); exposed by logger.UnredactedProto() for
-     * operator-facing observability events.
+     * Recorded under a sensitivity tag by a sink that can tag; redacted by one
+     * that cannot.
      *
      * Generated from protobuf enum <code>SENSITIVITY_PII = 1;</code>
      */
@@ -31,7 +31,7 @@ class Sensitivity
     /**
      * Credentials and authentication material: passwords, access keys, session
      * tokens, signing keys, API keys, ICE credentials.
-     * ALWAYS redacted, including by logger.UnredactedProto().
+     * ALWAYS redacted: no sink may record it.
      *
      * Generated from protobuf enum <code>SENSITIVITY_SECRET = 2;</code>
      */

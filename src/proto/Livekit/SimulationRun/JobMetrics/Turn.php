@@ -9,7 +9,8 @@ use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
 
 /**
- * Rows exist for text and audio;
+ * Rows exist for text and audio. The groups above hold the means and pools
+ * over these; anything not measured for a turn stays unset.
  *
  * Generated from protobuf message <code>livekit.SimulationRun.JobMetrics.Turn</code>
  */
@@ -22,11 +23,19 @@ class Turn extends \Google\Protobuf\Internal\Message
      */
     protected $index = 0;
     /**
-     * ASSISTANT — the agent under test, USER — simulator persona.
+     * ASSISTANT = the agent under test, USER = simulator persona
      *
      * Generated from protobuf field <code>.livekit.agent.ChatRole role = 2;</code>
      */
     protected $role = 0;
+    /**
+     * The words the judges read for this turn: the speaker's own, or as the
+     * other side heard them when those are unknown (the agent's, without a
+     * RemoteSession).
+     *
+     * Generated from protobuf field <code>string text = 18;</code>
+     */
+    protected $text = '';
     /**
      * audio only; relative to t0; unset if the turn could not be aligned to the audio
      *
@@ -40,29 +49,88 @@ class Turn extends \Google\Protobuf\Internal\Message
      */
     protected $end_ms = null;
     /**
-     * Job groups hold means/pools of these; a field with no per-turn measurement stays unset here.
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.STT stt = 5;</code>
+     * Generated from protobuf field <code>optional uint32 stt_delay_ms = 5;</code>
      */
-    protected $stt = null;
+    protected $stt_delay_ms = null;
     /**
-     * ttft_ms, ttfs_ms, tokens_per_second, conciseness_score
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.LLM llm = 6;</code>
+     * Generated from protobuf field <code>optional uint32 llm_ttft_ms = 6;</code>
      */
-    protected $llm = null;
+    protected $llm_ttft_ms = null;
     /**
-     * ttfa_ms, ttfb_ms, naturalness_score, enunciation_score
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.TTS tts = 7;</code>
+     * Generated from protobuf field <code>optional uint32 llm_ttfs_ms = 7;</code>
      */
-    protected $tts = null;
+    protected $llm_ttfs_ms = null;
     /**
-     * response_latency_ms, agent_yield_latency_ms, agent_reported_e2e_latency_ms, 0/1 counts
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.Conversation conversation = 8;</code>
+     * Generated from protobuf field <code>optional float llm_tps = 8;</code>
      */
-    protected $conversation = null;
+    protected $llm_tps = null;
+    /**
+     * needs the RemoteSession
+     *
+     * Generated from protobuf field <code>optional uint32 tts_ttfb_ms = 9;</code>
+     */
+    protected $tts_ttfb_ms = null;
+    /**
+     * needs the RemoteSession
+     *
+     * Generated from protobuf field <code>optional uint32 e2e_latency_ms = 10;</code>
+     */
+    protected $e2e_latency_ms = null;
+    /**
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_ms = 11;</code>
+     */
+    protected $heard_e2e_latency_ms = null;
+    /**
+     * Generated from protobuf field <code>optional uint32 time_to_yield_ms = 12;</code>
+     */
+    protected $time_to_yield_ms = null;
+    /**
+     * Generated from protobuf field <code>optional float turn_taking_score = 13;</code>
+     */
+    protected $turn_taking_score = null;
+    /**
+     * needs the text judge
+     *
+     * Generated from protobuf field <code>optional float conciseness = 14;</code>
+     */
+    protected $conciseness = null;
+    /**
+     * Generated from protobuf field <code>optional bool eot_misprediction = 15;</code>
+     */
+    protected $eot_misprediction = null;
+    /**
+     * Generated from protobuf field <code>optional bool awkward_silence = 16;</code>
+     */
+    protected $awkward_silence = null;
+    /**
+     * Generated from protobuf field <code>optional bool unanswered = 17;</code>
+     */
+    protected $unanswered = null;
+    /**
+     * Audio only; needs the text judge. One per saying of a key entity in
+     * this turn, in order, as the other side heard it. Matched over the whole
+     * call's transcript, so a saying spanning turns sits on its first, and
+     * which of an entity's repeated sayings was heard is the alignment's
+     * best guess.
+     *
+     * Generated from protobuf field <code>repeated .livekit.SimulationRun.JobMetrics.Turn.Entity entities = 19;</code>
+     */
+    private $entities;
+    /**
+     * the agent's chat item id for the first message this turn holds, as its
+     * stored transcript carries it; "" without a RemoteSession
+     *
+     * Generated from protobuf field <code>string item_id = 20;</code>
+     */
+    protected $item_id = '';
 
     /**
      * Constructor.
@@ -73,19 +141,44 @@ class Turn extends \Google\Protobuf\Internal\Message
      *     @type int $index
      *           1-based, conversation order
      *     @type int $role
-     *           ASSISTANT — the agent under test, USER — simulator persona.
+     *           ASSISTANT = the agent under test, USER = simulator persona
+     *     @type string $text
+     *           The words the judges read for this turn: the speaker's own, or as the
+     *           other side heard them when those are unknown (the agent's, without a
+     *           RemoteSession).
      *     @type int $start_ms
      *           audio only; relative to t0; unset if the turn could not be aligned to the audio
      *     @type int $end_ms
      *           audio only
-     *     @type \Livekit\SimulationRun\JobMetrics\STT $stt
-     *           Job groups hold means/pools of these; a field with no per-turn measurement stays unset here.
-     *     @type \Livekit\SimulationRun\JobMetrics\LLM $llm
-     *           ttft_ms, ttfs_ms, tokens_per_second, conciseness_score
-     *     @type \Livekit\SimulationRun\JobMetrics\TTS $tts
-     *           ttfa_ms, ttfb_ms, naturalness_score, enunciation_score
-     *     @type \Livekit\SimulationRun\JobMetrics\Conversation $conversation
-     *           response_latency_ms, agent_yield_latency_ms, agent_reported_e2e_latency_ms, 0/1 counts
+     *     @type int $stt_delay_ms
+     *           needs the RemoteSession
+     *     @type int $llm_ttft_ms
+     *           needs the RemoteSession
+     *     @type int $llm_ttfs_ms
+     *           needs the RemoteSession
+     *     @type float $llm_tps
+     *           needs the RemoteSession
+     *     @type int $tts_ttfb_ms
+     *           needs the RemoteSession
+     *     @type int $e2e_latency_ms
+     *           needs the RemoteSession
+     *     @type int $heard_e2e_latency_ms
+     *     @type int $time_to_yield_ms
+     *     @type float $turn_taking_score
+     *     @type float $conciseness
+     *           needs the text judge
+     *     @type bool $eot_misprediction
+     *     @type bool $awkward_silence
+     *     @type bool $unanswered
+     *     @type \Livekit\SimulationRun\JobMetrics\Turn\Entity[]|\Google\Protobuf\Internal\RepeatedField $entities
+     *           Audio only; needs the text judge. One per saying of a key entity in
+     *           this turn, in order, as the other side heard it. Matched over the whole
+     *           call's transcript, so a saying spanning turns sits on its first, and
+     *           which of an entity's repeated sayings was heard is the alignment's
+     *           best guess.
+     *     @type string $item_id
+     *           the agent's chat item id for the first message this turn holds, as its
+     *           stored transcript carries it; "" without a RemoteSession
      * }
      */
     public function __construct($data = NULL) {
@@ -120,7 +213,7 @@ class Turn extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * ASSISTANT — the agent under test, USER — simulator persona.
+     * ASSISTANT = the agent under test, USER = simulator persona
      *
      * Generated from protobuf field <code>.livekit.agent.ChatRole role = 2;</code>
      * @return int
@@ -131,7 +224,7 @@ class Turn extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * ASSISTANT — the agent under test, USER — simulator persona.
+     * ASSISTANT = the agent under test, USER = simulator persona
      *
      * Generated from protobuf field <code>.livekit.agent.ChatRole role = 2;</code>
      * @param int $var
@@ -141,6 +234,36 @@ class Turn extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkEnum($var, \Livekit\Agent\ChatRole::class);
         $this->role = $var;
+
+        return $this;
+    }
+
+    /**
+     * The words the judges read for this turn: the speaker's own, or as the
+     * other side heard them when those are unknown (the agent's, without a
+     * RemoteSession).
+     *
+     * Generated from protobuf field <code>string text = 18;</code>
+     * @return string
+     */
+    public function getText()
+    {
+        return $this->text;
+    }
+
+    /**
+     * The words the judges read for this turn: the speaker's own, or as the
+     * other side heard them when those are unknown (the agent's, without a
+     * RemoteSession).
+     *
+     * Generated from protobuf field <code>string text = 18;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setText($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->text = $var;
 
         return $this;
     }
@@ -218,145 +341,507 @@ class Turn extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Job groups hold means/pools of these; a field with no per-turn measurement stays unset here.
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.STT stt = 5;</code>
-     * @return \Livekit\SimulationRun\JobMetrics\STT|null
+     * Generated from protobuf field <code>optional uint32 stt_delay_ms = 5;</code>
+     * @return int
      */
-    public function getStt()
+    public function getSttDelayMs()
     {
-        return $this->stt;
+        return isset($this->stt_delay_ms) ? $this->stt_delay_ms : 0;
     }
 
-    public function hasStt()
+    public function hasSttDelayMs()
     {
-        return isset($this->stt);
+        return isset($this->stt_delay_ms);
     }
 
-    public function clearStt()
+    public function clearSttDelayMs()
     {
-        unset($this->stt);
+        unset($this->stt_delay_ms);
     }
 
     /**
-     * Job groups hold means/pools of these; a field with no per-turn measurement stays unset here.
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.STT stt = 5;</code>
-     * @param \Livekit\SimulationRun\JobMetrics\STT $var
+     * Generated from protobuf field <code>optional uint32 stt_delay_ms = 5;</code>
+     * @param int $var
      * @return $this
      */
-    public function setStt($var)
+    public function setSttDelayMs($var)
     {
-        GPBUtil::checkMessage($var, \Livekit\SimulationRun\JobMetrics\STT::class);
-        $this->stt = $var;
+        GPBUtil::checkUint32($var);
+        $this->stt_delay_ms = $var;
 
         return $this;
     }
 
     /**
-     * ttft_ms, ttfs_ms, tokens_per_second, conciseness_score
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.LLM llm = 6;</code>
-     * @return \Livekit\SimulationRun\JobMetrics\LLM|null
+     * Generated from protobuf field <code>optional uint32 llm_ttft_ms = 6;</code>
+     * @return int
      */
-    public function getLlm()
+    public function getLlmTtftMs()
     {
-        return $this->llm;
+        return isset($this->llm_ttft_ms) ? $this->llm_ttft_ms : 0;
     }
 
-    public function hasLlm()
+    public function hasLlmTtftMs()
     {
-        return isset($this->llm);
+        return isset($this->llm_ttft_ms);
     }
 
-    public function clearLlm()
+    public function clearLlmTtftMs()
     {
-        unset($this->llm);
+        unset($this->llm_ttft_ms);
     }
 
     /**
-     * ttft_ms, ttfs_ms, tokens_per_second, conciseness_score
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.LLM llm = 6;</code>
-     * @param \Livekit\SimulationRun\JobMetrics\LLM $var
+     * Generated from protobuf field <code>optional uint32 llm_ttft_ms = 6;</code>
+     * @param int $var
      * @return $this
      */
-    public function setLlm($var)
+    public function setLlmTtftMs($var)
     {
-        GPBUtil::checkMessage($var, \Livekit\SimulationRun\JobMetrics\LLM::class);
-        $this->llm = $var;
+        GPBUtil::checkUint32($var);
+        $this->llm_ttft_ms = $var;
 
         return $this;
     }
 
     /**
-     * ttfa_ms, ttfb_ms, naturalness_score, enunciation_score
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.TTS tts = 7;</code>
-     * @return \Livekit\SimulationRun\JobMetrics\TTS|null
+     * Generated from protobuf field <code>optional uint32 llm_ttfs_ms = 7;</code>
+     * @return int
      */
-    public function getTts()
+    public function getLlmTtfsMs()
     {
-        return $this->tts;
+        return isset($this->llm_ttfs_ms) ? $this->llm_ttfs_ms : 0;
     }
 
-    public function hasTts()
+    public function hasLlmTtfsMs()
     {
-        return isset($this->tts);
+        return isset($this->llm_ttfs_ms);
     }
 
-    public function clearTts()
+    public function clearLlmTtfsMs()
     {
-        unset($this->tts);
+        unset($this->llm_ttfs_ms);
     }
 
     /**
-     * ttfa_ms, ttfb_ms, naturalness_score, enunciation_score
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.TTS tts = 7;</code>
-     * @param \Livekit\SimulationRun\JobMetrics\TTS $var
+     * Generated from protobuf field <code>optional uint32 llm_ttfs_ms = 7;</code>
+     * @param int $var
      * @return $this
      */
-    public function setTts($var)
+    public function setLlmTtfsMs($var)
     {
-        GPBUtil::checkMessage($var, \Livekit\SimulationRun\JobMetrics\TTS::class);
-        $this->tts = $var;
+        GPBUtil::checkUint32($var);
+        $this->llm_ttfs_ms = $var;
 
         return $this;
     }
 
     /**
-     * response_latency_ms, agent_yield_latency_ms, agent_reported_e2e_latency_ms, 0/1 counts
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.Conversation conversation = 8;</code>
-     * @return \Livekit\SimulationRun\JobMetrics\Conversation|null
+     * Generated from protobuf field <code>optional float llm_tps = 8;</code>
+     * @return float
      */
-    public function getConversation()
+    public function getLlmTps()
     {
-        return $this->conversation;
+        return isset($this->llm_tps) ? $this->llm_tps : 0.0;
     }
 
-    public function hasConversation()
+    public function hasLlmTps()
     {
-        return isset($this->conversation);
+        return isset($this->llm_tps);
     }
 
-    public function clearConversation()
+    public function clearLlmTps()
     {
-        unset($this->conversation);
+        unset($this->llm_tps);
     }
 
     /**
-     * response_latency_ms, agent_yield_latency_ms, agent_reported_e2e_latency_ms, 0/1 counts
+     * needs the RemoteSession
      *
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.Conversation conversation = 8;</code>
-     * @param \Livekit\SimulationRun\JobMetrics\Conversation $var
+     * Generated from protobuf field <code>optional float llm_tps = 8;</code>
+     * @param float $var
      * @return $this
      */
-    public function setConversation($var)
+    public function setLlmTps($var)
     {
-        GPBUtil::checkMessage($var, \Livekit\SimulationRun\JobMetrics\Conversation::class);
-        $this->conversation = $var;
+        GPBUtil::checkFloat($var);
+        $this->llm_tps = $var;
+
+        return $this;
+    }
+
+    /**
+     * needs the RemoteSession
+     *
+     * Generated from protobuf field <code>optional uint32 tts_ttfb_ms = 9;</code>
+     * @return int
+     */
+    public function getTtsTtfbMs()
+    {
+        return isset($this->tts_ttfb_ms) ? $this->tts_ttfb_ms : 0;
+    }
+
+    public function hasTtsTtfbMs()
+    {
+        return isset($this->tts_ttfb_ms);
+    }
+
+    public function clearTtsTtfbMs()
+    {
+        unset($this->tts_ttfb_ms);
+    }
+
+    /**
+     * needs the RemoteSession
+     *
+     * Generated from protobuf field <code>optional uint32 tts_ttfb_ms = 9;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setTtsTtfbMs($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->tts_ttfb_ms = $var;
+
+        return $this;
+    }
+
+    /**
+     * needs the RemoteSession
+     *
+     * Generated from protobuf field <code>optional uint32 e2e_latency_ms = 10;</code>
+     * @return int
+     */
+    public function getE2ELatencyMs()
+    {
+        return isset($this->e2e_latency_ms) ? $this->e2e_latency_ms : 0;
+    }
+
+    public function hasE2ELatencyMs()
+    {
+        return isset($this->e2e_latency_ms);
+    }
+
+    public function clearE2ELatencyMs()
+    {
+        unset($this->e2e_latency_ms);
+    }
+
+    /**
+     * needs the RemoteSession
+     *
+     * Generated from protobuf field <code>optional uint32 e2e_latency_ms = 10;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setE2ELatencyMs($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->e2e_latency_ms = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_ms = 11;</code>
+     * @return int
+     */
+    public function getHeardE2ELatencyMs()
+    {
+        return isset($this->heard_e2e_latency_ms) ? $this->heard_e2e_latency_ms : 0;
+    }
+
+    public function hasHeardE2ELatencyMs()
+    {
+        return isset($this->heard_e2e_latency_ms);
+    }
+
+    public function clearHeardE2ELatencyMs()
+    {
+        unset($this->heard_e2e_latency_ms);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_ms = 11;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setHeardE2ELatencyMs($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->heard_e2e_latency_ms = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional uint32 time_to_yield_ms = 12;</code>
+     * @return int
+     */
+    public function getTimeToYieldMs()
+    {
+        return isset($this->time_to_yield_ms) ? $this->time_to_yield_ms : 0;
+    }
+
+    public function hasTimeToYieldMs()
+    {
+        return isset($this->time_to_yield_ms);
+    }
+
+    public function clearTimeToYieldMs()
+    {
+        unset($this->time_to_yield_ms);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional uint32 time_to_yield_ms = 12;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setTimeToYieldMs($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->time_to_yield_ms = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional float turn_taking_score = 13;</code>
+     * @return float
+     */
+    public function getTurnTakingScore()
+    {
+        return isset($this->turn_taking_score) ? $this->turn_taking_score : 0.0;
+    }
+
+    public function hasTurnTakingScore()
+    {
+        return isset($this->turn_taking_score);
+    }
+
+    public function clearTurnTakingScore()
+    {
+        unset($this->turn_taking_score);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional float turn_taking_score = 13;</code>
+     * @param float $var
+     * @return $this
+     */
+    public function setTurnTakingScore($var)
+    {
+        GPBUtil::checkFloat($var);
+        $this->turn_taking_score = $var;
+
+        return $this;
+    }
+
+    /**
+     * needs the text judge
+     *
+     * Generated from protobuf field <code>optional float conciseness = 14;</code>
+     * @return float
+     */
+    public function getConciseness()
+    {
+        return isset($this->conciseness) ? $this->conciseness : 0.0;
+    }
+
+    public function hasConciseness()
+    {
+        return isset($this->conciseness);
+    }
+
+    public function clearConciseness()
+    {
+        unset($this->conciseness);
+    }
+
+    /**
+     * needs the text judge
+     *
+     * Generated from protobuf field <code>optional float conciseness = 14;</code>
+     * @param float $var
+     * @return $this
+     */
+    public function setConciseness($var)
+    {
+        GPBUtil::checkFloat($var);
+        $this->conciseness = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool eot_misprediction = 15;</code>
+     * @return bool
+     */
+    public function getEotMisprediction()
+    {
+        return isset($this->eot_misprediction) ? $this->eot_misprediction : false;
+    }
+
+    public function hasEotMisprediction()
+    {
+        return isset($this->eot_misprediction);
+    }
+
+    public function clearEotMisprediction()
+    {
+        unset($this->eot_misprediction);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool eot_misprediction = 15;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setEotMisprediction($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->eot_misprediction = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool awkward_silence = 16;</code>
+     * @return bool
+     */
+    public function getAwkwardSilence()
+    {
+        return isset($this->awkward_silence) ? $this->awkward_silence : false;
+    }
+
+    public function hasAwkwardSilence()
+    {
+        return isset($this->awkward_silence);
+    }
+
+    public function clearAwkwardSilence()
+    {
+        unset($this->awkward_silence);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool awkward_silence = 16;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setAwkwardSilence($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->awkward_silence = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool unanswered = 17;</code>
+     * @return bool
+     */
+    public function getUnanswered()
+    {
+        return isset($this->unanswered) ? $this->unanswered : false;
+    }
+
+    public function hasUnanswered()
+    {
+        return isset($this->unanswered);
+    }
+
+    public function clearUnanswered()
+    {
+        unset($this->unanswered);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool unanswered = 17;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setUnanswered($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->unanswered = $var;
+
+        return $this;
+    }
+
+    /**
+     * Audio only; needs the text judge. One per saying of a key entity in
+     * this turn, in order, as the other side heard it. Matched over the whole
+     * call's transcript, so a saying spanning turns sits on its first, and
+     * which of an entity's repeated sayings was heard is the alignment's
+     * best guess.
+     *
+     * Generated from protobuf field <code>repeated .livekit.SimulationRun.JobMetrics.Turn.Entity entities = 19;</code>
+     * @return \Google\Protobuf\Internal\RepeatedField
+     */
+    public function getEntities()
+    {
+        return $this->entities;
+    }
+
+    /**
+     * Audio only; needs the text judge. One per saying of a key entity in
+     * this turn, in order, as the other side heard it. Matched over the whole
+     * call's transcript, so a saying spanning turns sits on its first, and
+     * which of an entity's repeated sayings was heard is the alignment's
+     * best guess.
+     *
+     * Generated from protobuf field <code>repeated .livekit.SimulationRun.JobMetrics.Turn.Entity entities = 19;</code>
+     * @param \Livekit\SimulationRun\JobMetrics\Turn\Entity[]|\Google\Protobuf\Internal\RepeatedField $var
+     * @return $this
+     */
+    public function setEntities($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Livekit\SimulationRun\JobMetrics\Turn\Entity::class);
+        $this->entities = $arr;
+
+        return $this;
+    }
+
+    /**
+     * the agent's chat item id for the first message this turn holds, as its
+     * stored transcript carries it; "" without a RemoteSession
+     *
+     * Generated from protobuf field <code>string item_id = 20;</code>
+     * @return string
+     */
+    public function getItemId()
+    {
+        return $this->item_id;
+    }
+
+    /**
+     * the agent's chat item id for the first message this turn holds, as its
+     * stored transcript carries it; "" without a RemoteSession
+     *
+     * Generated from protobuf field <code>string item_id = 20;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setItemId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->item_id = $var;
 
         return $this;
     }

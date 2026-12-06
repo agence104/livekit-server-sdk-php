@@ -29,12 +29,19 @@ class EncodedFileType
      * Generated from protobuf enum <code>MP3 = 3;</code>
      */
     const MP3 = 3;
+    /**
+     * One channel per captured track
+     *
+     * Generated from protobuf enum <code>MCAP = 4;</code>
+     */
+    const MCAP = 4;
 
     private static $valueToName = [
         self::DEFAULT_FILETYPE => 'DEFAULT_FILETYPE',
         self::MP4 => 'MP4',
         self::OGG => 'OGG',
         self::MP3 => 'MP3',
+        self::MCAP => 'MCAP',
     ];
 
     public static function name($value)

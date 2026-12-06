@@ -172,6 +172,29 @@ abstract class AgentSimulationAbstractClient
     /**
      * {@inheritdoc}
      */
+    public function CountSimulationRuns(array $ctx, \Livekit\SimulationRun\Counts\Request $in): \Livekit\SimulationRun\Counts\Response
+    {
+        $ctx = Context::withPackageName($ctx, 'livekit');
+        $ctx = Context::withServiceName($ctx, 'AgentSimulation');
+        $ctx = Context::withMethodName($ctx, 'CountSimulationRuns');
+
+        $out = new \Livekit\SimulationRun\Counts\Response();
+
+        $url = $this->addr;
+        if (empty($this->prefix)) {
+            $url = $url.'/livekit.AgentSimulation/CountSimulationRuns';
+        } else {
+            $url = $url.'/'.$this->prefix.'/livekit.AgentSimulation/CountSimulationRuns';
+        }
+
+        $this->doRequest($ctx, $url, $in, $out);
+
+        return $out;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
     public function CancelSimulationRun(array $ctx, \Livekit\SimulationRun\Cancel\Request $in): \Livekit\SimulationRun\Cancel\Response
     {
         $ctx = Context::withPackageName($ctx, 'livekit');

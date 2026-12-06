@@ -23,6 +23,13 @@ class ScenarioGroup extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>repeated .livekit.Scenario scenarios = 2;</code>
      */
     private $scenarios;
+    /**
+     * SCNG_-prefixed guid. Stable identity of the scenarios file, independent
+     * of its name.
+     *
+     * Generated from protobuf field <code>string id = 3;</code>
+     */
+    protected $id = '';
 
     /**
      * Constructor.
@@ -32,6 +39,9 @@ class ScenarioGroup extends \Google\Protobuf\Internal\Message
      *
      *     @type string $name
      *     @type \Livekit\Scenario[]|\Google\Protobuf\Internal\RepeatedField $scenarios
+     *     @type string $id
+     *           SCNG_-prefixed guid. Stable identity of the scenarios file, independent
+     *           of its name.
      * }
      */
     public function __construct($data = NULL) {
@@ -79,6 +89,34 @@ class ScenarioGroup extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Livekit\Scenario::class);
         $this->scenarios = $arr;
+
+        return $this;
+    }
+
+    /**
+     * SCNG_-prefixed guid. Stable identity of the scenarios file, independent
+     * of its name.
+     *
+     * Generated from protobuf field <code>string id = 3;</code>
+     * @return string
+     */
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    /**
+     * SCNG_-prefixed guid. Stable identity of the scenarios file, independent
+     * of its name.
+     *
+     * Generated from protobuf field <code>string id = 3;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->id = $var;
 
         return $this;
     }

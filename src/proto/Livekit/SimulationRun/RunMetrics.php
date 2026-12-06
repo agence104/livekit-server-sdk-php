@@ -9,28 +9,25 @@ use Google\Protobuf\Internal\RepeatedField;
 use Google\Protobuf\Internal\GPBUtil;
 
 /**
- * Aggregates over this run's jobs. Reuses the JobMetrics group shapes.
+ * Aggregates over this run's jobs, so a run summary does not have to pull
+ * every job and turn. Reuses the JobMetrics group shapes.
  *
  * Generated from protobuf message <code>livekit.SimulationRun.RunMetrics</code>
  */
 class RunMetrics extends \Google\Protobuf\Internal\Message
 {
     /**
-     * mean over scored jobs
-     *
-     * Generated from protobuf field <code>optional float accuracy_score = 1;</code>
-     */
-    protected $accuracy_score = null;
-    /**
-     * Generated from protobuf field <code>optional float experience_score = 2;</code>
-     */
-    protected $experience_score = null;
-    /**
      * share of jobs whose scenario verdict passed
      *
      * Generated from protobuf field <code>optional float scenario_pass_rate = 3;</code>
      */
     protected $scenario_pass_rate = null;
+    /**
+     * mean over scored jobs
+     *
+     * Generated from protobuf field <code>optional float overall_score = 10;</code>
+     */
+    protected $overall_score = null;
     /**
      * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.STT stt = 4;</code>
      */
@@ -48,21 +45,15 @@ class RunMetrics extends \Google\Protobuf\Internal\Message
      */
     protected $conversation = null;
     /**
-     * Generated from protobuf field <code>uint32 jobs_total = 9;</code>
-     */
-    protected $jobs_total = 0;
-    /**
-     * composites cover jobs_measured - jobs_simulator_fault
+     * Means over the jobs that report them.
      *
-     * Generated from protobuf field <code>uint32 jobs_measured = 10;</code>
+     * Generated from protobuf field <code>optional float conciseness = 8;</code>
      */
-    protected $jobs_measured = 0;
+    protected $conciseness = null;
     /**
-     * spoiled by the simulator: flagged, not scored
-     *
-     * Generated from protobuf field <code>uint32 jobs_simulator_fault = 11;</code>
+     * Generated from protobuf field <code>optional float conversation_progression = 9;</code>
      */
-    protected $jobs_simulator_fault = 0;
+    protected $conversation_progression = null;
 
     /**
      * Constructor.
@@ -70,93 +61,22 @@ class RunMetrics extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type float $accuracy_score
-     *           mean over scored jobs
-     *     @type float $experience_score
      *     @type float $scenario_pass_rate
      *           share of jobs whose scenario verdict passed
+     *     @type float $overall_score
+     *           mean over scored jobs
      *     @type \Livekit\SimulationRun\JobMetrics\STT $stt
      *     @type \Livekit\SimulationRun\JobMetrics\LLM $llm
      *     @type \Livekit\SimulationRun\JobMetrics\TTS $tts
      *     @type \Livekit\SimulationRun\JobMetrics\Conversation $conversation
-     *     @type int $jobs_total
-     *     @type int $jobs_measured
-     *           composites cover jobs_measured - jobs_simulator_fault
-     *     @type int $jobs_simulator_fault
-     *           spoiled by the simulator: flagged, not scored
+     *     @type float $conciseness
+     *           Means over the jobs that report them.
+     *     @type float $conversation_progression
      * }
      */
     public function __construct($data = NULL) {
         \GPBMetadata\LivekitAgentSimulation::initOnce();
         parent::__construct($data);
-    }
-
-    /**
-     * mean over scored jobs
-     *
-     * Generated from protobuf field <code>optional float accuracy_score = 1;</code>
-     * @return float
-     */
-    public function getAccuracyScore()
-    {
-        return isset($this->accuracy_score) ? $this->accuracy_score : 0.0;
-    }
-
-    public function hasAccuracyScore()
-    {
-        return isset($this->accuracy_score);
-    }
-
-    public function clearAccuracyScore()
-    {
-        unset($this->accuracy_score);
-    }
-
-    /**
-     * mean over scored jobs
-     *
-     * Generated from protobuf field <code>optional float accuracy_score = 1;</code>
-     * @param float $var
-     * @return $this
-     */
-    public function setAccuracyScore($var)
-    {
-        GPBUtil::checkFloat($var);
-        $this->accuracy_score = $var;
-
-        return $this;
-    }
-
-    /**
-     * Generated from protobuf field <code>optional float experience_score = 2;</code>
-     * @return float
-     */
-    public function getExperienceScore()
-    {
-        return isset($this->experience_score) ? $this->experience_score : 0.0;
-    }
-
-    public function hasExperienceScore()
-    {
-        return isset($this->experience_score);
-    }
-
-    public function clearExperienceScore()
-    {
-        unset($this->experience_score);
-    }
-
-    /**
-     * Generated from protobuf field <code>optional float experience_score = 2;</code>
-     * @param float $var
-     * @return $this
-     */
-    public function setExperienceScore($var)
-    {
-        GPBUtil::checkFloat($var);
-        $this->experience_score = $var;
-
-        return $this;
     }
 
     /**
@@ -191,6 +111,42 @@ class RunMetrics extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkFloat($var);
         $this->scenario_pass_rate = $var;
+
+        return $this;
+    }
+
+    /**
+     * mean over scored jobs
+     *
+     * Generated from protobuf field <code>optional float overall_score = 10;</code>
+     * @return float
+     */
+    public function getOverallScore()
+    {
+        return isset($this->overall_score) ? $this->overall_score : 0.0;
+    }
+
+    public function hasOverallScore()
+    {
+        return isset($this->overall_score);
+    }
+
+    public function clearOverallScore()
+    {
+        unset($this->overall_score);
+    }
+
+    /**
+     * mean over scored jobs
+     *
+     * Generated from protobuf field <code>optional float overall_score = 10;</code>
+     * @param float $var
+     * @return $this
+     */
+    public function setOverallScore($var)
+    {
+        GPBUtil::checkFloat($var);
+        $this->overall_score = $var;
 
         return $this;
     }
@@ -324,75 +280,69 @@ class RunMetrics extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>uint32 jobs_total = 9;</code>
-     * @return int
+     * Means over the jobs that report them.
+     *
+     * Generated from protobuf field <code>optional float conciseness = 8;</code>
+     * @return float
      */
-    public function getJobsTotal()
+    public function getConciseness()
     {
-        return $this->jobs_total;
+        return isset($this->conciseness) ? $this->conciseness : 0.0;
+    }
+
+    public function hasConciseness()
+    {
+        return isset($this->conciseness);
+    }
+
+    public function clearConciseness()
+    {
+        unset($this->conciseness);
     }
 
     /**
-     * Generated from protobuf field <code>uint32 jobs_total = 9;</code>
-     * @param int $var
+     * Means over the jobs that report them.
+     *
+     * Generated from protobuf field <code>optional float conciseness = 8;</code>
+     * @param float $var
      * @return $this
      */
-    public function setJobsTotal($var)
+    public function setConciseness($var)
     {
-        GPBUtil::checkUint32($var);
-        $this->jobs_total = $var;
+        GPBUtil::checkFloat($var);
+        $this->conciseness = $var;
 
         return $this;
     }
 
     /**
-     * composites cover jobs_measured - jobs_simulator_fault
-     *
-     * Generated from protobuf field <code>uint32 jobs_measured = 10;</code>
-     * @return int
+     * Generated from protobuf field <code>optional float conversation_progression = 9;</code>
+     * @return float
      */
-    public function getJobsMeasured()
+    public function getConversationProgression()
     {
-        return $this->jobs_measured;
+        return isset($this->conversation_progression) ? $this->conversation_progression : 0.0;
+    }
+
+    public function hasConversationProgression()
+    {
+        return isset($this->conversation_progression);
+    }
+
+    public function clearConversationProgression()
+    {
+        unset($this->conversation_progression);
     }
 
     /**
-     * composites cover jobs_measured - jobs_simulator_fault
-     *
-     * Generated from protobuf field <code>uint32 jobs_measured = 10;</code>
-     * @param int $var
+     * Generated from protobuf field <code>optional float conversation_progression = 9;</code>
+     * @param float $var
      * @return $this
      */
-    public function setJobsMeasured($var)
+    public function setConversationProgression($var)
     {
-        GPBUtil::checkUint32($var);
-        $this->jobs_measured = $var;
-
-        return $this;
-    }
-
-    /**
-     * spoiled by the simulator: flagged, not scored
-     *
-     * Generated from protobuf field <code>uint32 jobs_simulator_fault = 11;</code>
-     * @return int
-     */
-    public function getJobsSimulatorFault()
-    {
-        return $this->jobs_simulator_fault;
-    }
-
-    /**
-     * spoiled by the simulator: flagged, not scored
-     *
-     * Generated from protobuf field <code>uint32 jobs_simulator_fault = 11;</code>
-     * @param int $var
-     * @return $this
-     */
-    public function setJobsSimulatorFault($var)
-    {
-        GPBUtil::checkUint32($var);
-        $this->jobs_simulator_fault = $var;
+        GPBUtil::checkFloat($var);
+        $this->conversation_progression = $var;
 
         return $this;
     }
