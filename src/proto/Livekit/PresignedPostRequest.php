@@ -18,7 +18,7 @@ class PresignedPostRequest extends \Google\Protobuf\Internal\Message
      */
     protected $url = '';
     /**
-     * Generated from protobuf field <code>map<string, string> values = 2;</code>
+     * Generated from protobuf field <code>map<string, string> values = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      */
     private $values;
 
@@ -60,7 +60,7 @@ class PresignedPostRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>map<string, string> values = 2;</code>
+     * Generated from protobuf field <code>map<string, string> values = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      * @return \Google\Protobuf\Internal\MapField
      */
     public function getValues()
@@ -69,7 +69,7 @@ class PresignedPostRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>map<string, string> values = 2;</code>
+     * Generated from protobuf field <code>map<string, string> values = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      * @param array|\Google\Protobuf\Internal\MapField $var
      * @return $this
      */

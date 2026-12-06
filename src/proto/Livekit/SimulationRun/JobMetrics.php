@@ -14,26 +14,17 @@ use Google\Protobuf\Internal\GPBUtil;
 class JobMetrics extends \Google\Protobuf\Internal\Message
 {
     /**
-     * Headline scores, 0-1, computed by the worker as weighted means over the
-     * members that ran (a missing member renormalizes the rest):
-     *   accuracy   = task_completion x3 + stt.keyterm_recall + (1 - stt.wer) + tts.enunciation_score
-     *   experience = conversation.turn_taking_score x2 + tts.naturalness_score + llm.conciseness_score
-     *
-     * Generated from protobuf field <code>optional float accuracy_score = 1;</code>
-     */
-    protected $accuracy_score = null;
-    /**
-     * absent when the simulator spoiled the call
-     *
-     * Generated from protobuf field <code>optional float experience_score = 2;</code>
-     */
-    protected $experience_score = null;
-    /**
-     * The accuracy anchor: the scenario verdict as 1/0, or the fraction of the declared target state the call reached.
+     * the scenario verdict as 1/0
      *
      * Generated from protobuf field <code>optional float task_completion = 3;</code>
      */
     protected $task_completion = null;
+    /**
+     * weighted mean of the judged and heard scores
+     *
+     * Generated from protobuf field <code>optional float overall_score = 20;</code>
+     */
+    protected $overall_score = null;
     /**
      * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.STT stt = 4;</code>
      */
@@ -51,11 +42,7 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
      */
     protected $conversation = null;
     /**
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.Simulator simulator = 8;</code>
-     */
-    protected $simulator = null;
-    /**
-     * Conversation timeline: one entry per transcript turn, both speakers.
+     * One entry per turn, both speakers.
      *
      * Generated from protobuf field <code>repeated .livekit.SimulationRun.JobMetrics.Turn turns = 9;</code>
      */
@@ -66,12 +53,6 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string judge_model = 10;</code>
      */
     protected $judge_model = '';
-    /**
-     * audio (LALM) judge; "" if none ran
-     *
-     * Generated from protobuf field <code>string audio_judge_model = 11;</code>
-     */
-    protected $audio_judge_model = '';
     /**
      * false = waveform-only capture (e.g. SIP)
      *
@@ -84,6 +65,62 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.google.protobuf.Timestamp t0 = 13;</code>
      */
     protected $t0 = null;
+    /**
+     * Judged over the authored dialog (text and audio); needs the text judge.
+     *
+     * Generated from protobuf field <code>optional float conciseness = 14;</code>
+     */
+    protected $conciseness = null;
+    /**
+     * Whole-call issue flags; true = present, absent = not judged.
+     *
+     * Generated from protobuf field <code>optional bool unnecessary_tool_calls = 15;</code>
+     */
+    protected $unnecessary_tool_calls = null;
+    /**
+     * Generated from protobuf field <code>optional bool information_loss = 16;</code>
+     */
+    protected $information_loss = null;
+    /**
+     * Generated from protobuf field <code>optional bool redundant_statements = 17;</code>
+     */
+    protected $redundant_statements = null;
+    /**
+     * Generated from protobuf field <code>optional bool poor_question_quality = 18;</code>
+     */
+    protected $poor_question_quality = null;
+    /**
+     * 0-1, derived from the flags above
+     *
+     * Generated from protobuf field <code>optional float conversation_progression = 19;</code>
+     */
+    protected $conversation_progression = null;
+    /**
+     * How the call ended. A failing end also sets the job's error.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.EndReason end_reason = 21;</code>
+     */
+    protected $end_reason = 0;
+    /**
+     * The simulated caller's language, as a language tag: what it spoke or wrote.
+     *
+     * Generated from protobuf field <code>string caller_language = 22;</code>
+     */
+    protected $caller_language = '';
+    /**
+     * Audio only: the language the caller transcribed the agent in; "" means
+     * caller_language.
+     *
+     * Generated from protobuf field <code>string caller_listen_language = 23;</code>
+     */
+    protected $caller_listen_language = '';
+    /**
+     * Audio only: what the caller's audio went through before the agent heard
+     * it. Absent for a clean call.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationImpairments impairments = 24;</code>
+     */
+    protected $impairments = null;
 
     /**
      * Constructor.
@@ -91,30 +128,41 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
      * @param array $data {
      *     Optional. Data for populating the Message object.
      *
-     *     @type float $accuracy_score
-     *           Headline scores, 0-1, computed by the worker as weighted means over the
-     *           members that ran (a missing member renormalizes the rest):
-     *             accuracy   = task_completion x3 + stt.keyterm_recall + (1 - stt.wer) + tts.enunciation_score
-     *             experience = conversation.turn_taking_score x2 + tts.naturalness_score + llm.conciseness_score
-     *     @type float $experience_score
-     *           absent when the simulator spoiled the call
      *     @type float $task_completion
-     *           The accuracy anchor: the scenario verdict as 1/0, or the fraction of the declared target state the call reached.
+     *           the scenario verdict as 1/0
+     *     @type float $overall_score
+     *           weighted mean of the judged and heard scores
      *     @type \Livekit\SimulationRun\JobMetrics\STT $stt
      *     @type \Livekit\SimulationRun\JobMetrics\LLM $llm
      *     @type \Livekit\SimulationRun\JobMetrics\TTS $tts
      *     @type \Livekit\SimulationRun\JobMetrics\Conversation $conversation
-     *     @type \Livekit\SimulationRun\JobMetrics\Simulator $simulator
      *     @type \Livekit\SimulationRun\JobMetrics\Turn[]|\Google\Protobuf\Internal\RepeatedField $turns
-     *           Conversation timeline: one entry per transcript turn, both speakers.
+     *           One entry per turn, both speakers.
      *     @type string $judge_model
      *           text judge for judged scores; "" if none ran
-     *     @type string $audio_judge_model
-     *           audio (LALM) judge; "" if none ran
      *     @type bool $has_remote_session
      *           false = waveform-only capture (e.g. SIP)
      *     @type \Google\Protobuf\Timestamp $t0
      *           audio only; call start (first speech edge); turn times relative to it
+     *     @type float $conciseness
+     *           Judged over the authored dialog (text and audio); needs the text judge.
+     *     @type bool $unnecessary_tool_calls
+     *           Whole-call issue flags; true = present, absent = not judged.
+     *     @type bool $information_loss
+     *     @type bool $redundant_statements
+     *     @type bool $poor_question_quality
+     *     @type float $conversation_progression
+     *           0-1, derived from the flags above
+     *     @type int $end_reason
+     *           How the call ended. A failing end also sets the job's error.
+     *     @type string $caller_language
+     *           The simulated caller's language, as a language tag: what it spoke or wrote.
+     *     @type string $caller_listen_language
+     *           Audio only: the language the caller transcribed the agent in; "" means
+     *           caller_language.
+     *     @type \Livekit\SimulationImpairments $impairments
+     *           Audio only: what the caller's audio went through before the agent heard
+     *           it. Absent for a clean call.
      * }
      */
     public function __construct($data = NULL) {
@@ -123,85 +171,7 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Headline scores, 0-1, computed by the worker as weighted means over the
-     * members that ran (a missing member renormalizes the rest):
-     *   accuracy   = task_completion x3 + stt.keyterm_recall + (1 - stt.wer) + tts.enunciation_score
-     *   experience = conversation.turn_taking_score x2 + tts.naturalness_score + llm.conciseness_score
-     *
-     * Generated from protobuf field <code>optional float accuracy_score = 1;</code>
-     * @return float
-     */
-    public function getAccuracyScore()
-    {
-        return isset($this->accuracy_score) ? $this->accuracy_score : 0.0;
-    }
-
-    public function hasAccuracyScore()
-    {
-        return isset($this->accuracy_score);
-    }
-
-    public function clearAccuracyScore()
-    {
-        unset($this->accuracy_score);
-    }
-
-    /**
-     * Headline scores, 0-1, computed by the worker as weighted means over the
-     * members that ran (a missing member renormalizes the rest):
-     *   accuracy   = task_completion x3 + stt.keyterm_recall + (1 - stt.wer) + tts.enunciation_score
-     *   experience = conversation.turn_taking_score x2 + tts.naturalness_score + llm.conciseness_score
-     *
-     * Generated from protobuf field <code>optional float accuracy_score = 1;</code>
-     * @param float $var
-     * @return $this
-     */
-    public function setAccuracyScore($var)
-    {
-        GPBUtil::checkFloat($var);
-        $this->accuracy_score = $var;
-
-        return $this;
-    }
-
-    /**
-     * absent when the simulator spoiled the call
-     *
-     * Generated from protobuf field <code>optional float experience_score = 2;</code>
-     * @return float
-     */
-    public function getExperienceScore()
-    {
-        return isset($this->experience_score) ? $this->experience_score : 0.0;
-    }
-
-    public function hasExperienceScore()
-    {
-        return isset($this->experience_score);
-    }
-
-    public function clearExperienceScore()
-    {
-        unset($this->experience_score);
-    }
-
-    /**
-     * absent when the simulator spoiled the call
-     *
-     * Generated from protobuf field <code>optional float experience_score = 2;</code>
-     * @param float $var
-     * @return $this
-     */
-    public function setExperienceScore($var)
-    {
-        GPBUtil::checkFloat($var);
-        $this->experience_score = $var;
-
-        return $this;
-    }
-
-    /**
-     * The accuracy anchor: the scenario verdict as 1/0, or the fraction of the declared target state the call reached.
+     * the scenario verdict as 1/0
      *
      * Generated from protobuf field <code>optional float task_completion = 3;</code>
      * @return float
@@ -222,7 +192,7 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * The accuracy anchor: the scenario verdict as 1/0, or the fraction of the declared target state the call reached.
+     * the scenario verdict as 1/0
      *
      * Generated from protobuf field <code>optional float task_completion = 3;</code>
      * @param float $var
@@ -232,6 +202,42 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkFloat($var);
         $this->task_completion = $var;
+
+        return $this;
+    }
+
+    /**
+     * weighted mean of the judged and heard scores
+     *
+     * Generated from protobuf field <code>optional float overall_score = 20;</code>
+     * @return float
+     */
+    public function getOverallScore()
+    {
+        return isset($this->overall_score) ? $this->overall_score : 0.0;
+    }
+
+    public function hasOverallScore()
+    {
+        return isset($this->overall_score);
+    }
+
+    public function clearOverallScore()
+    {
+        unset($this->overall_score);
+    }
+
+    /**
+     * weighted mean of the judged and heard scores
+     *
+     * Generated from protobuf field <code>optional float overall_score = 20;</code>
+     * @param float $var
+     * @return $this
+     */
+    public function setOverallScore($var)
+    {
+        GPBUtil::checkFloat($var);
+        $this->overall_score = $var;
 
         return $this;
     }
@@ -365,39 +371,7 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.Simulator simulator = 8;</code>
-     * @return \Livekit\SimulationRun\JobMetrics\Simulator|null
-     */
-    public function getSimulator()
-    {
-        return $this->simulator;
-    }
-
-    public function hasSimulator()
-    {
-        return isset($this->simulator);
-    }
-
-    public function clearSimulator()
-    {
-        unset($this->simulator);
-    }
-
-    /**
-     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.Simulator simulator = 8;</code>
-     * @param \Livekit\SimulationRun\JobMetrics\Simulator $var
-     * @return $this
-     */
-    public function setSimulator($var)
-    {
-        GPBUtil::checkMessage($var, \Livekit\SimulationRun\JobMetrics\Simulator::class);
-        $this->simulator = $var;
-
-        return $this;
-    }
-
-    /**
-     * Conversation timeline: one entry per transcript turn, both speakers.
+     * One entry per turn, both speakers.
      *
      * Generated from protobuf field <code>repeated .livekit.SimulationRun.JobMetrics.Turn turns = 9;</code>
      * @return \Google\Protobuf\Internal\RepeatedField
@@ -408,7 +382,7 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Conversation timeline: one entry per transcript turn, both speakers.
+     * One entry per turn, both speakers.
      *
      * Generated from protobuf field <code>repeated .livekit.SimulationRun.JobMetrics.Turn turns = 9;</code>
      * @param \Livekit\SimulationRun\JobMetrics\Turn[]|\Google\Protobuf\Internal\RepeatedField $var
@@ -444,32 +418,6 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->judge_model = $var;
-
-        return $this;
-    }
-
-    /**
-     * audio (LALM) judge; "" if none ran
-     *
-     * Generated from protobuf field <code>string audio_judge_model = 11;</code>
-     * @return string
-     */
-    public function getAudioJudgeModel()
-    {
-        return $this->audio_judge_model;
-    }
-
-    /**
-     * audio (LALM) judge; "" if none ran
-     *
-     * Generated from protobuf field <code>string audio_judge_model = 11;</code>
-     * @param string $var
-     * @return $this
-     */
-    public function setAudioJudgeModel($var)
-    {
-        GPBUtil::checkString($var, True);
-        $this->audio_judge_model = $var;
 
         return $this;
     }
@@ -532,6 +480,328 @@ class JobMetrics extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Timestamp::class);
         $this->t0 = $var;
+
+        return $this;
+    }
+
+    /**
+     * Judged over the authored dialog (text and audio); needs the text judge.
+     *
+     * Generated from protobuf field <code>optional float conciseness = 14;</code>
+     * @return float
+     */
+    public function getConciseness()
+    {
+        return isset($this->conciseness) ? $this->conciseness : 0.0;
+    }
+
+    public function hasConciseness()
+    {
+        return isset($this->conciseness);
+    }
+
+    public function clearConciseness()
+    {
+        unset($this->conciseness);
+    }
+
+    /**
+     * Judged over the authored dialog (text and audio); needs the text judge.
+     *
+     * Generated from protobuf field <code>optional float conciseness = 14;</code>
+     * @param float $var
+     * @return $this
+     */
+    public function setConciseness($var)
+    {
+        GPBUtil::checkFloat($var);
+        $this->conciseness = $var;
+
+        return $this;
+    }
+
+    /**
+     * Whole-call issue flags; true = present, absent = not judged.
+     *
+     * Generated from protobuf field <code>optional bool unnecessary_tool_calls = 15;</code>
+     * @return bool
+     */
+    public function getUnnecessaryToolCalls()
+    {
+        return isset($this->unnecessary_tool_calls) ? $this->unnecessary_tool_calls : false;
+    }
+
+    public function hasUnnecessaryToolCalls()
+    {
+        return isset($this->unnecessary_tool_calls);
+    }
+
+    public function clearUnnecessaryToolCalls()
+    {
+        unset($this->unnecessary_tool_calls);
+    }
+
+    /**
+     * Whole-call issue flags; true = present, absent = not judged.
+     *
+     * Generated from protobuf field <code>optional bool unnecessary_tool_calls = 15;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setUnnecessaryToolCalls($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->unnecessary_tool_calls = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool information_loss = 16;</code>
+     * @return bool
+     */
+    public function getInformationLoss()
+    {
+        return isset($this->information_loss) ? $this->information_loss : false;
+    }
+
+    public function hasInformationLoss()
+    {
+        return isset($this->information_loss);
+    }
+
+    public function clearInformationLoss()
+    {
+        unset($this->information_loss);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool information_loss = 16;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setInformationLoss($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->information_loss = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool redundant_statements = 17;</code>
+     * @return bool
+     */
+    public function getRedundantStatements()
+    {
+        return isset($this->redundant_statements) ? $this->redundant_statements : false;
+    }
+
+    public function hasRedundantStatements()
+    {
+        return isset($this->redundant_statements);
+    }
+
+    public function clearRedundantStatements()
+    {
+        unset($this->redundant_statements);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool redundant_statements = 17;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setRedundantStatements($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->redundant_statements = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool poor_question_quality = 18;</code>
+     * @return bool
+     */
+    public function getPoorQuestionQuality()
+    {
+        return isset($this->poor_question_quality) ? $this->poor_question_quality : false;
+    }
+
+    public function hasPoorQuestionQuality()
+    {
+        return isset($this->poor_question_quality);
+    }
+
+    public function clearPoorQuestionQuality()
+    {
+        unset($this->poor_question_quality);
+    }
+
+    /**
+     * Generated from protobuf field <code>optional bool poor_question_quality = 18;</code>
+     * @param bool $var
+     * @return $this
+     */
+    public function setPoorQuestionQuality($var)
+    {
+        GPBUtil::checkBool($var);
+        $this->poor_question_quality = $var;
+
+        return $this;
+    }
+
+    /**
+     * 0-1, derived from the flags above
+     *
+     * Generated from protobuf field <code>optional float conversation_progression = 19;</code>
+     * @return float
+     */
+    public function getConversationProgression()
+    {
+        return isset($this->conversation_progression) ? $this->conversation_progression : 0.0;
+    }
+
+    public function hasConversationProgression()
+    {
+        return isset($this->conversation_progression);
+    }
+
+    public function clearConversationProgression()
+    {
+        unset($this->conversation_progression);
+    }
+
+    /**
+     * 0-1, derived from the flags above
+     *
+     * Generated from protobuf field <code>optional float conversation_progression = 19;</code>
+     * @param float $var
+     * @return $this
+     */
+    public function setConversationProgression($var)
+    {
+        GPBUtil::checkFloat($var);
+        $this->conversation_progression = $var;
+
+        return $this;
+    }
+
+    /**
+     * How the call ended. A failing end also sets the job's error.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.EndReason end_reason = 21;</code>
+     * @return int
+     */
+    public function getEndReason()
+    {
+        return $this->end_reason;
+    }
+
+    /**
+     * How the call ended. A failing end also sets the job's error.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics.EndReason end_reason = 21;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setEndReason($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\SimulationRun\JobMetrics\EndReason::class);
+        $this->end_reason = $var;
+
+        return $this;
+    }
+
+    /**
+     * The simulated caller's language, as a language tag: what it spoke or wrote.
+     *
+     * Generated from protobuf field <code>string caller_language = 22;</code>
+     * @return string
+     */
+    public function getCallerLanguage()
+    {
+        return $this->caller_language;
+    }
+
+    /**
+     * The simulated caller's language, as a language tag: what it spoke or wrote.
+     *
+     * Generated from protobuf field <code>string caller_language = 22;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setCallerLanguage($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->caller_language = $var;
+
+        return $this;
+    }
+
+    /**
+     * Audio only: the language the caller transcribed the agent in; "" means
+     * caller_language.
+     *
+     * Generated from protobuf field <code>string caller_listen_language = 23;</code>
+     * @return string
+     */
+    public function getCallerListenLanguage()
+    {
+        return $this->caller_listen_language;
+    }
+
+    /**
+     * Audio only: the language the caller transcribed the agent in; "" means
+     * caller_language.
+     *
+     * Generated from protobuf field <code>string caller_listen_language = 23;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setCallerListenLanguage($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->caller_listen_language = $var;
+
+        return $this;
+    }
+
+    /**
+     * Audio only: what the caller's audio went through before the agent heard
+     * it. Absent for a clean call.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationImpairments impairments = 24;</code>
+     * @return \Livekit\SimulationImpairments|null
+     */
+    public function getImpairments()
+    {
+        return $this->impairments;
+    }
+
+    public function hasImpairments()
+    {
+        return isset($this->impairments);
+    }
+
+    public function clearImpairments()
+    {
+        unset($this->impairments);
+    }
+
+    /**
+     * Audio only: what the caller's audio went through before the agent heard
+     * it. Absent for a clean call.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationImpairments impairments = 24;</code>
+     * @param \Livekit\SimulationImpairments $var
+     * @return $this
+     */
+    public function setImpairments($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\SimulationImpairments::class);
+        $this->impairments = $var;
 
         return $this;
     }

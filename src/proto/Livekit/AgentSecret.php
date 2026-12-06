@@ -18,7 +18,7 @@ class AgentSecret extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Generated from protobuf field <code>bytes value = 2;</code>
+     * Generated from protobuf field <code>bytes value = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      */
     protected $value = '';
     /**
@@ -80,7 +80,7 @@ class AgentSecret extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>bytes value = 2;</code>
+     * Generated from protobuf field <code>bytes value = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      * @return string
      */
     public function getValue()
@@ -89,7 +89,7 @@ class AgentSecret extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>bytes value = 2;</code>
+     * Generated from protobuf field <code>bytes value = 2 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      * @param string $var
      * @return $this
      */

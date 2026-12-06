@@ -16,13 +16,22 @@ class SegmentedFileProtocol
      */
     const DEFAULT_SEGMENTED_FILE_PROTOCOL = 0;
     /**
+     * MPEG-TS segments
+     *
      * Generated from protobuf enum <code>HLS_PROTOCOL = 1;</code>
      */
     const HLS_PROTOCOL = 1;
+    /**
+     * fragmented MP4 segments
+     *
+     * Generated from protobuf enum <code>HLS_FMP4_PROTOCOL = 2;</code>
+     */
+    const HLS_FMP4_PROTOCOL = 2;
 
     private static $valueToName = [
         self::DEFAULT_SEGMENTED_FILE_PROTOCOL => 'DEFAULT_SEGMENTED_FILE_PROTOCOL',
         self::HLS_PROTOCOL => 'HLS_PROTOCOL',
+        self::HLS_FMP4_PROTOCOL => 'HLS_FMP4_PROTOCOL',
     ];
 
     public static function name($value)

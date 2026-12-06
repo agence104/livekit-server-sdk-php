@@ -45,6 +45,12 @@ class StreamInfo extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>uint32 retries = 8;</code>
      */
     protected $retries = 0;
+    /**
+     * StreamDestination.id this stream was started from; empty for plain urls
+     *
+     * Generated from protobuf field <code>string id = 9;</code>
+     */
+    protected $id = '';
 
     /**
      * Constructor.
@@ -60,6 +66,8 @@ class StreamInfo extends \Google\Protobuf\Internal\Message
      *     @type string $error
      *     @type int|string $last_retry_at
      *     @type int $retries
+     *     @type string $id
+     *           StreamDestination.id this stream was started from; empty for plain urls
      * }
      */
     public function __construct($data = NULL) {
@@ -239,6 +247,32 @@ class StreamInfo extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkUint32($var);
         $this->retries = $var;
+
+        return $this;
+    }
+
+    /**
+     * StreamDestination.id this stream was started from; empty for plain urls
+     *
+     * Generated from protobuf field <code>string id = 9;</code>
+     * @return string
+     */
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    /**
+     * StreamDestination.id this stream was started from; empty for plain urls
+     *
+     * Generated from protobuf field <code>string id = 9;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->id = $var;
 
         return $this;
     }

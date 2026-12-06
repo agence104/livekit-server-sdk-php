@@ -45,6 +45,50 @@ class JobState extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string agent_id = 8 [(.logger.name) = "agentID"];</code>
      */
     protected $agent_id = '';
+    /**
+     * why the job has no agent, for JS_PENDING and JS_CANCELLED jobs
+     *
+     * Generated from protobuf field <code>.livekit.JobStateReason reason = 9;</code>
+     */
+    protected $reason = 0;
+    /**
+     * when the server received the worker's accept for this attempt, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 accepted_at = 10;</code>
+     */
+    protected $accepted_at = 0;
+    /**
+     * when the server sent the assignment for this attempt, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 assigned_at = 11;</code>
+     */
+    protected $assigned_at = 0;
+    /**
+     * attempts assigned to a worker so far, the current one included
+     *
+     * Generated from protobuf field <code>uint32 attempts = 12;</code>
+     */
+    protected $attempts = 0;
+    /**
+     * started_at of the first attempt assigned to a worker, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 first_started_at = 13;</code>
+     */
+    protected $first_started_at = 0;
+    /**
+     * time spent in attempts the agent's own code failed before the agent
+     * joined, as an entrypoint that fails before it connects: from each such
+     * attempt's start to the next attempt's start, in nanoseconds
+     *
+     * Generated from protobuf field <code>int64 agent_failed_attempts_ns = 14;</code>
+     */
+    protected $agent_failed_attempts_ns = 0;
+    /**
+     * workers asked to take this attempt, the one that took it included
+     *
+     * Generated from protobuf field <code>uint32 workers_asked = 15;</code>
+     */
+    protected $workers_asked = 0;
 
     /**
      * Constructor.
@@ -60,6 +104,22 @@ class JobState extends \Google\Protobuf\Internal\Message
      *     @type string $participant_identity
      *     @type string $worker_id
      *     @type string $agent_id
+     *     @type int $reason
+     *           why the job has no agent, for JS_PENDING and JS_CANCELLED jobs
+     *     @type int|string $accepted_at
+     *           when the server received the worker's accept for this attempt, in Unix nanoseconds
+     *     @type int|string $assigned_at
+     *           when the server sent the assignment for this attempt, in Unix nanoseconds
+     *     @type int $attempts
+     *           attempts assigned to a worker so far, the current one included
+     *     @type int|string $first_started_at
+     *           started_at of the first attempt assigned to a worker, in Unix nanoseconds
+     *     @type int|string $agent_failed_attempts_ns
+     *           time spent in attempts the agent's own code failed before the agent
+     *           joined, as an entrypoint that fails before it connects: from each such
+     *           attempt's start to the next attempt's start, in nanoseconds
+     *     @type int $workers_asked
+     *           workers asked to take this attempt, the one that took it included
      * }
      */
     public function __construct($data = NULL) {
@@ -239,6 +299,192 @@ class JobState extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->agent_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * why the job has no agent, for JS_PENDING and JS_CANCELLED jobs
+     *
+     * Generated from protobuf field <code>.livekit.JobStateReason reason = 9;</code>
+     * @return int
+     */
+    public function getReason()
+    {
+        return $this->reason;
+    }
+
+    /**
+     * why the job has no agent, for JS_PENDING and JS_CANCELLED jobs
+     *
+     * Generated from protobuf field <code>.livekit.JobStateReason reason = 9;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setReason($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\JobStateReason::class);
+        $this->reason = $var;
+
+        return $this;
+    }
+
+    /**
+     * when the server received the worker's accept for this attempt, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 accepted_at = 10;</code>
+     * @return int|string
+     */
+    public function getAcceptedAt()
+    {
+        return $this->accepted_at;
+    }
+
+    /**
+     * when the server received the worker's accept for this attempt, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 accepted_at = 10;</code>
+     * @param int|string $var
+     * @return $this
+     */
+    public function setAcceptedAt($var)
+    {
+        GPBUtil::checkInt64($var);
+        $this->accepted_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * when the server sent the assignment for this attempt, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 assigned_at = 11;</code>
+     * @return int|string
+     */
+    public function getAssignedAt()
+    {
+        return $this->assigned_at;
+    }
+
+    /**
+     * when the server sent the assignment for this attempt, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 assigned_at = 11;</code>
+     * @param int|string $var
+     * @return $this
+     */
+    public function setAssignedAt($var)
+    {
+        GPBUtil::checkInt64($var);
+        $this->assigned_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * attempts assigned to a worker so far, the current one included
+     *
+     * Generated from protobuf field <code>uint32 attempts = 12;</code>
+     * @return int
+     */
+    public function getAttempts()
+    {
+        return $this->attempts;
+    }
+
+    /**
+     * attempts assigned to a worker so far, the current one included
+     *
+     * Generated from protobuf field <code>uint32 attempts = 12;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setAttempts($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->attempts = $var;
+
+        return $this;
+    }
+
+    /**
+     * started_at of the first attempt assigned to a worker, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 first_started_at = 13;</code>
+     * @return int|string
+     */
+    public function getFirstStartedAt()
+    {
+        return $this->first_started_at;
+    }
+
+    /**
+     * started_at of the first attempt assigned to a worker, in Unix nanoseconds
+     *
+     * Generated from protobuf field <code>int64 first_started_at = 13;</code>
+     * @param int|string $var
+     * @return $this
+     */
+    public function setFirstStartedAt($var)
+    {
+        GPBUtil::checkInt64($var);
+        $this->first_started_at = $var;
+
+        return $this;
+    }
+
+    /**
+     * time spent in attempts the agent's own code failed before the agent
+     * joined, as an entrypoint that fails before it connects: from each such
+     * attempt's start to the next attempt's start, in nanoseconds
+     *
+     * Generated from protobuf field <code>int64 agent_failed_attempts_ns = 14;</code>
+     * @return int|string
+     */
+    public function getAgentFailedAttemptsNs()
+    {
+        return $this->agent_failed_attempts_ns;
+    }
+
+    /**
+     * time spent in attempts the agent's own code failed before the agent
+     * joined, as an entrypoint that fails before it connects: from each such
+     * attempt's start to the next attempt's start, in nanoseconds
+     *
+     * Generated from protobuf field <code>int64 agent_failed_attempts_ns = 14;</code>
+     * @param int|string $var
+     * @return $this
+     */
+    public function setAgentFailedAttemptsNs($var)
+    {
+        GPBUtil::checkInt64($var);
+        $this->agent_failed_attempts_ns = $var;
+
+        return $this;
+    }
+
+    /**
+     * workers asked to take this attempt, the one that took it included
+     *
+     * Generated from protobuf field <code>uint32 workers_asked = 15;</code>
+     * @return int
+     */
+    public function getWorkersAsked()
+    {
+        return $this->workers_asked;
+    }
+
+    /**
+     * workers asked to take this attempt, the one that took it included
+     *
+     * Generated from protobuf field <code>uint32 workers_asked = 15;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setWorkersAsked($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->workers_asked = $var;
 
         return $this;
     }

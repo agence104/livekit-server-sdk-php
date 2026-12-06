@@ -155,5 +155,5 @@ interface SIP
      *
      * @throws \Twirp\Error
      */
-    public function TransferSIPParticipant(array $ctx, \Livekit\TransferSIPParticipantRequest $req): \Google\Protobuf\GPBEmpty;
+    public function TransferSIPParticipant(array $ctx, \Livekit\TransferSIPParticipantRequest $req): \Livekit\TransferSIPParticipantResponse;
 }

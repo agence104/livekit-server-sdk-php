@@ -40,7 +40,7 @@ class DialWhatsAppCallRequest extends \Google\Protobuf\Internal\Message
     /**
      * Optional - An arbitrary string you can pass in that is useful for tracking and logging purposes.
      *
-     * Generated from protobuf field <code>string whatsapp_biz_opaque_callback_data = 4;</code>
+     * Generated from protobuf field <code>string whatsapp_biz_opaque_callback_data = 4 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
      */
     protected $whatsapp_biz_opaque_callback_data = '';
     /**
@@ -240,7 +240,7 @@ class DialWhatsAppCallRequest extends \Google\Protobuf\Internal\Message
     /**
      * Optional - An arbitrary string you can pass in that is useful for tracking and logging purposes.
      *
-     * Generated from protobuf field <code>string whatsapp_biz_opaque_callback_data = 4;</code>
+     * Generated from protobuf field <code>string whatsapp_biz_opaque_callback_data = 4 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
      * @return string
      */
     public function getWhatsappBizOpaqueCallbackData()
@@ -251,7 +251,7 @@ class DialWhatsAppCallRequest extends \Google\Protobuf\Internal\Message
     /**
      * Optional - An arbitrary string you can pass in that is useful for tracking and logging purposes.
      *
-     * Generated from protobuf field <code>string whatsapp_biz_opaque_callback_data = 4;</code>
+     * Generated from protobuf field <code>string whatsapp_biz_opaque_callback_data = 4 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
      * @param string $var
      * @return $this
      */

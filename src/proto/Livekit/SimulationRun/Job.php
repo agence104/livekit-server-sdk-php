@@ -67,6 +67,26 @@ class Job extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.livekit.SimulationRun.JobMetrics metrics = 14;</code>
      */
     protected $metrics = null;
+    /**
+     * The Scenario.id this job ran; empty for generated runs. Every sample
+     * of one scenario shares it, so a run's jobs group back into scenarios.
+     *
+     * Generated from protobuf field <code>string scenario_id = 15;</code>
+     */
+    protected $scenario_id = '';
+    /**
+     * 1-based sample of that scenario within the run; always 1 when the run's
+     * samples is 1.
+     *
+     * Generated from protobuf field <code>int32 sample = 16;</code>
+     */
+    protected $sample = 0;
+    /**
+     * Set on a failed job whose cause is known; error stays the detail.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationRun.Job.FailureReason failure_reason = 19;</code>
+     */
+    protected $failure_reason = 0;
 
     /**
      * Constructor.
@@ -88,6 +108,14 @@ class Job extends \Google\Protobuf\Internal\Message
      *     @type \Livekit\SimulationRun\Job\Usage $usage
      *     @type \Livekit\SimulationRun\JobMetrics $metrics
      *           Quality metrics for this job's call. Unset when the job produced none.
+     *     @type string $scenario_id
+     *           The Scenario.id this job ran; empty for generated runs. Every sample
+     *           of one scenario shares it, so a run's jobs group back into scenarios.
+     *     @type int $sample
+     *           1-based sample of that scenario within the run; always 1 when the run's
+     *           samples is 1.
+     *     @type int $failure_reason
+     *           Set on a failed job whose cause is known; error stays the detail.
      * }
      */
     public function __construct($data = NULL) {
@@ -421,6 +449,88 @@ class Job extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Livekit\SimulationRun\JobMetrics::class);
         $this->metrics = $var;
+
+        return $this;
+    }
+
+    /**
+     * The Scenario.id this job ran; empty for generated runs. Every sample
+     * of one scenario shares it, so a run's jobs group back into scenarios.
+     *
+     * Generated from protobuf field <code>string scenario_id = 15;</code>
+     * @return string
+     */
+    public function getScenarioId()
+    {
+        return $this->scenario_id;
+    }
+
+    /**
+     * The Scenario.id this job ran; empty for generated runs. Every sample
+     * of one scenario shares it, so a run's jobs group back into scenarios.
+     *
+     * Generated from protobuf field <code>string scenario_id = 15;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setScenarioId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->scenario_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * 1-based sample of that scenario within the run; always 1 when the run's
+     * samples is 1.
+     *
+     * Generated from protobuf field <code>int32 sample = 16;</code>
+     * @return int
+     */
+    public function getSample()
+    {
+        return $this->sample;
+    }
+
+    /**
+     * 1-based sample of that scenario within the run; always 1 when the run's
+     * samples is 1.
+     *
+     * Generated from protobuf field <code>int32 sample = 16;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setSample($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->sample = $var;
+
+        return $this;
+    }
+
+    /**
+     * Set on a failed job whose cause is known; error stays the detail.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationRun.Job.FailureReason failure_reason = 19;</code>
+     * @return int
+     */
+    public function getFailureReason()
+    {
+        return $this->failure_reason;
+    }
+
+    /**
+     * Set on a failed job whose cause is known; error stays the detail.
+     *
+     * Generated from protobuf field <code>.livekit.SimulationRun.Job.FailureReason failure_reason = 19;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setFailureReason($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\SimulationRun\Job\FailureReason::class);
+        $this->failure_reason = $var;
 
         return $this;
     }

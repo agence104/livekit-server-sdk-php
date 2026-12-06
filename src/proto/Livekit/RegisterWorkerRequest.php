@@ -22,14 +22,10 @@ class RegisterWorkerRequest extends \Google\Protobuf\Internal\Message
      */
     protected $agent_name = '';
     /**
-     * string worker_id = 2;
-     *
      * Generated from protobuf field <code>string version = 3;</code>
      */
     protected $version = '';
     /**
-     * string name = 4 [deprecated = true];
-     *
      * Generated from protobuf field <code>uint32 ping_interval = 5;</code>
      */
     protected $ping_interval = 0;
@@ -45,6 +41,26 @@ class RegisterWorkerRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string deployment = 9;</code>
      */
     protected $deployment = '';
+    /**
+     * HTTP endpoints this worker serves through the data plane, in route order.
+     * Empty means the worker exposes no endpoints and needs no data connections.
+     *
+     * Generated from protobuf field <code>repeated .livekit.AgentHttp.AgentEndpoint endpoints = 10;</code>
+     */
+    private $endpoints;
+    /**
+     * random per process; a re-registration with a new instance_id supersedes the
+     * previous epoch and closes its remaining connections
+     *
+     * Generated from protobuf field <code>string instance_id = 11 [(.logger.name) = "instanceID"];</code>
+     */
+    protected $instance_id = '';
+    /**
+     * highest data-plane protocol version the worker supports; 0 = unsupported
+     *
+     * Generated from protobuf field <code>uint32 endpoint_protocol = 12;</code>
+     */
+    protected $endpoint_protocol = 0;
 
     /**
      * Constructor.
@@ -55,12 +71,18 @@ class RegisterWorkerRequest extends \Google\Protobuf\Internal\Message
      *     @type int $type
      *     @type string $agent_name
      *     @type string $version
-     *           string worker_id = 2;
      *     @type int $ping_interval
-     *           string name = 4 [deprecated = true];
      *     @type string $namespace
      *     @type \Livekit\ParticipantPermission $allowed_permissions
      *     @type string $deployment
+     *     @type \Livekit\AgentHttp\AgentEndpoint[]|\Google\Protobuf\Internal\RepeatedField $endpoints
+     *           HTTP endpoints this worker serves through the data plane, in route order.
+     *           Empty means the worker exposes no endpoints and needs no data connections.
+     *     @type string $instance_id
+     *           random per process; a re-registration with a new instance_id supersedes the
+     *           previous epoch and closes its remaining connections
+     *     @type int $endpoint_protocol
+     *           highest data-plane protocol version the worker supports; 0 = unsupported
      * }
      */
     public function __construct($data = NULL) {
@@ -113,8 +135,6 @@ class RegisterWorkerRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * string worker_id = 2;
-     *
      * Generated from protobuf field <code>string version = 3;</code>
      * @return string
      */
@@ -124,8 +144,6 @@ class RegisterWorkerRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * string worker_id = 2;
-     *
      * Generated from protobuf field <code>string version = 3;</code>
      * @param string $var
      * @return $this
@@ -139,8 +157,6 @@ class RegisterWorkerRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * string name = 4 [deprecated = true];
-     *
      * Generated from protobuf field <code>uint32 ping_interval = 5;</code>
      * @return int
      */
@@ -150,8 +166,6 @@ class RegisterWorkerRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * string name = 4 [deprecated = true];
-     *
      * Generated from protobuf field <code>uint32 ping_interval = 5;</code>
      * @param int $var
      * @return $this
@@ -246,6 +260,88 @@ class RegisterWorkerRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->deployment = $var;
+
+        return $this;
+    }
+
+    /**
+     * HTTP endpoints this worker serves through the data plane, in route order.
+     * Empty means the worker exposes no endpoints and needs no data connections.
+     *
+     * Generated from protobuf field <code>repeated .livekit.AgentHttp.AgentEndpoint endpoints = 10;</code>
+     * @return \Google\Protobuf\Internal\RepeatedField
+     */
+    public function getEndpoints()
+    {
+        return $this->endpoints;
+    }
+
+    /**
+     * HTTP endpoints this worker serves through the data plane, in route order.
+     * Empty means the worker exposes no endpoints and needs no data connections.
+     *
+     * Generated from protobuf field <code>repeated .livekit.AgentHttp.AgentEndpoint endpoints = 10;</code>
+     * @param \Livekit\AgentHttp\AgentEndpoint[]|\Google\Protobuf\Internal\RepeatedField $var
+     * @return $this
+     */
+    public function setEndpoints($var)
+    {
+        $arr = GPBUtil::checkRepeatedField($var, \Google\Protobuf\Internal\GPBType::MESSAGE, \Livekit\AgentHttp\AgentEndpoint::class);
+        $this->endpoints = $arr;
+
+        return $this;
+    }
+
+    /**
+     * random per process; a re-registration with a new instance_id supersedes the
+     * previous epoch and closes its remaining connections
+     *
+     * Generated from protobuf field <code>string instance_id = 11 [(.logger.name) = "instanceID"];</code>
+     * @return string
+     */
+    public function getInstanceId()
+    {
+        return $this->instance_id;
+    }
+
+    /**
+     * random per process; a re-registration with a new instance_id supersedes the
+     * previous epoch and closes its remaining connections
+     *
+     * Generated from protobuf field <code>string instance_id = 11 [(.logger.name) = "instanceID"];</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setInstanceId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->instance_id = $var;
+
+        return $this;
+    }
+
+    /**
+     * highest data-plane protocol version the worker supports; 0 = unsupported
+     *
+     * Generated from protobuf field <code>uint32 endpoint_protocol = 12;</code>
+     * @return int
+     */
+    public function getEndpointProtocol()
+    {
+        return $this->endpoint_protocol;
+    }
+
+    /**
+     * highest data-plane protocol version the worker supports; 0 = unsupported
+     *
+     * Generated from protobuf field <code>uint32 endpoint_protocol = 12;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setEndpointProtocol($var)
+    {
+        GPBUtil::checkUint32($var);
+        $this->endpoint_protocol = $var;
 
         return $this;
     }

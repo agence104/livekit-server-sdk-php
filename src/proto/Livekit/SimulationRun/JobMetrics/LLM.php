@@ -14,29 +14,23 @@ use Google\Protobuf\Internal\GPBUtil;
 class LLM extends \Google\Protobuf\Internal\Message
 {
     /**
-     * needs the RemoteSession; time to first token, mean (per-turn in turns)
+     * needs the RemoteSession; time to first token
      *
      * Generated from protobuf field <code>optional uint32 ttft_ms = 1;</code>
      */
     protected $ttft_ms = null;
     /**
-     * needs the RemoteSession; time to first sentence (the smallest speakable unit)
+     * needs the RemoteSession; time to first sentence, the smallest speakable unit
      *
      * Generated from protobuf field <code>optional uint32 ttfs_ms = 2;</code>
      */
     protected $ttfs_ms = null;
     /**
-     * needs the RemoteSession; decode rate, mean (per-turn in turns.llm)
+     * needs the RemoteSession
      *
      * Generated from protobuf field <code>optional float tokens_per_second = 3;</code>
      */
     protected $tokens_per_second = null;
-    /**
-     * audio only; needs the audio judge; judged 0-1: brief enough for voice
-     *
-     * Generated from protobuf field <code>optional float conciseness_score = 4;</code>
-     */
-    protected $conciseness_score = null;
 
     /**
      * Constructor.
@@ -45,13 +39,11 @@ class LLM extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type int $ttft_ms
-     *           needs the RemoteSession; time to first token, mean (per-turn in turns)
+     *           needs the RemoteSession; time to first token
      *     @type int $ttfs_ms
-     *           needs the RemoteSession; time to first sentence (the smallest speakable unit)
+     *           needs the RemoteSession; time to first sentence, the smallest speakable unit
      *     @type float $tokens_per_second
-     *           needs the RemoteSession; decode rate, mean (per-turn in turns.llm)
-     *     @type float $conciseness_score
-     *           audio only; needs the audio judge; judged 0-1: brief enough for voice
+     *           needs the RemoteSession
      * }
      */
     public function __construct($data = NULL) {
@@ -60,7 +52,7 @@ class LLM extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; time to first token, mean (per-turn in turns)
+     * needs the RemoteSession; time to first token
      *
      * Generated from protobuf field <code>optional uint32 ttft_ms = 1;</code>
      * @return int
@@ -81,7 +73,7 @@ class LLM extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; time to first token, mean (per-turn in turns)
+     * needs the RemoteSession; time to first token
      *
      * Generated from protobuf field <code>optional uint32 ttft_ms = 1;</code>
      * @param int $var
@@ -96,7 +88,7 @@ class LLM extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; time to first sentence (the smallest speakable unit)
+     * needs the RemoteSession; time to first sentence, the smallest speakable unit
      *
      * Generated from protobuf field <code>optional uint32 ttfs_ms = 2;</code>
      * @return int
@@ -117,7 +109,7 @@ class LLM extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; time to first sentence (the smallest speakable unit)
+     * needs the RemoteSession; time to first sentence, the smallest speakable unit
      *
      * Generated from protobuf field <code>optional uint32 ttfs_ms = 2;</code>
      * @param int $var
@@ -132,7 +124,7 @@ class LLM extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; decode rate, mean (per-turn in turns.llm)
+     * needs the RemoteSession
      *
      * Generated from protobuf field <code>optional float tokens_per_second = 3;</code>
      * @return float
@@ -153,7 +145,7 @@ class LLM extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; decode rate, mean (per-turn in turns.llm)
+     * needs the RemoteSession
      *
      * Generated from protobuf field <code>optional float tokens_per_second = 3;</code>
      * @param float $var
@@ -163,42 +155,6 @@ class LLM extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkFloat($var);
         $this->tokens_per_second = $var;
-
-        return $this;
-    }
-
-    /**
-     * audio only; needs the audio judge; judged 0-1: brief enough for voice
-     *
-     * Generated from protobuf field <code>optional float conciseness_score = 4;</code>
-     * @return float
-     */
-    public function getConcisenessScore()
-    {
-        return isset($this->conciseness_score) ? $this->conciseness_score : 0.0;
-    }
-
-    public function hasConcisenessScore()
-    {
-        return isset($this->conciseness_score);
-    }
-
-    public function clearConcisenessScore()
-    {
-        unset($this->conciseness_score);
-    }
-
-    /**
-     * audio only; needs the audio judge; judged 0-1: brief enough for voice
-     *
-     * Generated from protobuf field <code>optional float conciseness_score = 4;</code>
-     * @param float $var
-     * @return $this
-     */
-    public function setConcisenessScore($var)
-    {
-        GPBUtil::checkFloat($var);
-        $this->conciseness_score = $var;
 
         return $this;
     }

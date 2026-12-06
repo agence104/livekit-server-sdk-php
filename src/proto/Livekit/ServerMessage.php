@@ -30,6 +30,10 @@ class ServerMessage extends \Google\Protobuf\Internal\Message
      *     @type \Livekit\JobAssignment $assignment
      *     @type \Livekit\JobTermination $termination
      *     @type \Livekit\WorkerPong $pong
+     *     @type \Livekit\AgentHttp\GoAway $go_away
+     *           the server is draining this control connection: re-register elsewhere,
+     *           in-flight agent HTTP streams run to completion
+     *     @type \Livekit\CreateJobTokenResponse $create_job_token
      * }
      */
     public function __construct($data = NULL) {
@@ -176,6 +180,66 @@ class ServerMessage extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Livekit\WorkerPong::class);
         $this->writeOneof(4, $var);
+
+        return $this;
+    }
+
+    /**
+     * the server is draining this control connection: re-register elsewhere,
+     * in-flight agent HTTP streams run to completion
+     *
+     * Generated from protobuf field <code>.livekit.AgentHttp.GoAway go_away = 6;</code>
+     * @return \Livekit\AgentHttp\GoAway|null
+     */
+    public function getGoAway()
+    {
+        return $this->readOneof(6);
+    }
+
+    public function hasGoAway()
+    {
+        return $this->hasOneof(6);
+    }
+
+    /**
+     * the server is draining this control connection: re-register elsewhere,
+     * in-flight agent HTTP streams run to completion
+     *
+     * Generated from protobuf field <code>.livekit.AgentHttp.GoAway go_away = 6;</code>
+     * @param \Livekit\AgentHttp\GoAway $var
+     * @return $this
+     */
+    public function setGoAway($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\AgentHttp\GoAway::class);
+        $this->writeOneof(6, $var);
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>.livekit.CreateJobTokenResponse create_job_token = 7;</code>
+     * @return \Livekit\CreateJobTokenResponse|null
+     */
+    public function getCreateJobToken()
+    {
+        return $this->readOneof(7);
+    }
+
+    public function hasCreateJobToken()
+    {
+        return $this->hasOneof(7);
+    }
+
+    /**
+     * Generated from protobuf field <code>.livekit.CreateJobTokenResponse create_job_token = 7;</code>
+     * @param \Livekit\CreateJobTokenResponse $var
+     * @return $this
+     */
+    public function setCreateJobToken($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\CreateJobTokenResponse::class);
+        $this->writeOneof(7, $var);
 
         return $this;
     }

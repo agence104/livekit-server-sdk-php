@@ -425,13 +425,13 @@ abstract class SIPAbstractClient
     /**
      * {@inheritdoc}
      */
-    public function TransferSIPParticipant(array $ctx, \Livekit\TransferSIPParticipantRequest $in): \Google\Protobuf\GPBEmpty
+    public function TransferSIPParticipant(array $ctx, \Livekit\TransferSIPParticipantRequest $in): \Livekit\TransferSIPParticipantResponse
     {
         $ctx = Context::withPackageName($ctx, 'livekit');
         $ctx = Context::withServiceName($ctx, 'SIP');
         $ctx = Context::withMethodName($ctx, 'TransferSIPParticipant');
 
-        $out = new \Google\Protobuf\GPBEmpty();
+        $out = new \Livekit\TransferSIPParticipantResponse();
 
         $url = $this->addr;
         if (empty($this->prefix)) {

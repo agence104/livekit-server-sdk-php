@@ -88,7 +88,7 @@ class SimulationRun extends \Google\Protobuf\Internal\Message
      */
     protected $mode = 0;
     /**
-     * Run-level metric aggregates.
+     * Run-level aggregates over this run's jobs.
      *
      * Generated from protobuf field <code>.livekit.SimulationRun.RunMetrics metrics = 19;</code>
      */
@@ -100,6 +100,30 @@ class SimulationRun extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bytes summary_zstd = 20;</code>
      */
     protected $summary_zstd = '';
+    /**
+     * How many issues the stored summary flagged. Present only once a summary
+     * landed — absent and 0 differ ("never summarized" vs "no issues") — and
+     * List responses carry it without the summary blob itself.
+     *
+     * Generated from protobuf field <code>optional int32 issue_count = 21;</code>
+     */
+    protected $issue_count = null;
+    /**
+     * The pipeline this run came from; unset when it did not come from one.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.CI ci = 22;</code>
+     */
+    protected $ci = null;
+    /**
+     * Absent when the run ran each scenario once and required it to pass.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.SamplingOptions sampling = 23;</code>
+     */
+    protected $sampling = null;
+    /**
+     * Generated from protobuf field <code>string persona_model = 24;</code>
+     */
+    protected $persona_model = '';
 
     /**
      * Constructor.
@@ -128,10 +152,19 @@ class SimulationRun extends \Google\Protobuf\Internal\Message
      *     @type int $mode
      *           Conversation mode for every job in this run; unspecified = TEXT.
      *     @type \Livekit\SimulationRun\RunMetrics $metrics
-     *           Run-level metric aggregates.
+     *           Run-level aggregates over this run's jobs.
      *     @type string $summary_zstd
      *           zstd-compressed SimulationRunSummary: decompress, then proto.Unmarshal.
      *           Compressed by default so the blob ships as-is on every hop.
+     *     @type int $issue_count
+     *           How many issues the stored summary flagged. Present only once a summary
+     *           landed — absent and 0 differ ("never summarized" vs "no issues") — and
+     *           List responses carry it without the summary blob itself.
+     *     @type \Livekit\SimulationRun\CI $ci
+     *           The pipeline this run came from; unset when it did not come from one.
+     *     @type \Livekit\SimulationRun\SamplingOptions $sampling
+     *           Absent when the run ran each scenario once and required it to pass.
+     *     @type string $persona_model
      * }
      */
     public function __construct($data = NULL) {
@@ -566,7 +599,7 @@ class SimulationRun extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Run-level metric aggregates.
+     * Run-level aggregates over this run's jobs.
      *
      * Generated from protobuf field <code>.livekit.SimulationRun.RunMetrics metrics = 19;</code>
      * @return \Livekit\SimulationRun\RunMetrics|null
@@ -587,7 +620,7 @@ class SimulationRun extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Run-level metric aggregates.
+     * Run-level aggregates over this run's jobs.
      *
      * Generated from protobuf field <code>.livekit.SimulationRun.RunMetrics metrics = 19;</code>
      * @param \Livekit\SimulationRun\RunMetrics $var
@@ -625,6 +658,140 @@ class SimulationRun extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, False);
         $this->summary_zstd = $var;
+
+        return $this;
+    }
+
+    /**
+     * How many issues the stored summary flagged. Present only once a summary
+     * landed — absent and 0 differ ("never summarized" vs "no issues") — and
+     * List responses carry it without the summary blob itself.
+     *
+     * Generated from protobuf field <code>optional int32 issue_count = 21;</code>
+     * @return int
+     */
+    public function getIssueCount()
+    {
+        return isset($this->issue_count) ? $this->issue_count : 0;
+    }
+
+    public function hasIssueCount()
+    {
+        return isset($this->issue_count);
+    }
+
+    public function clearIssueCount()
+    {
+        unset($this->issue_count);
+    }
+
+    /**
+     * How many issues the stored summary flagged. Present only once a summary
+     * landed — absent and 0 differ ("never summarized" vs "no issues") — and
+     * List responses carry it without the summary blob itself.
+     *
+     * Generated from protobuf field <code>optional int32 issue_count = 21;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setIssueCount($var)
+    {
+        GPBUtil::checkInt32($var);
+        $this->issue_count = $var;
+
+        return $this;
+    }
+
+    /**
+     * The pipeline this run came from; unset when it did not come from one.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.CI ci = 22;</code>
+     * @return \Livekit\SimulationRun\CI|null
+     */
+    public function getCi()
+    {
+        return $this->ci;
+    }
+
+    public function hasCi()
+    {
+        return isset($this->ci);
+    }
+
+    public function clearCi()
+    {
+        unset($this->ci);
+    }
+
+    /**
+     * The pipeline this run came from; unset when it did not come from one.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.CI ci = 22;</code>
+     * @param \Livekit\SimulationRun\CI $var
+     * @return $this
+     */
+    public function setCi($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\SimulationRun\CI::class);
+        $this->ci = $var;
+
+        return $this;
+    }
+
+    /**
+     * Absent when the run ran each scenario once and required it to pass.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.SamplingOptions sampling = 23;</code>
+     * @return \Livekit\SimulationRun\SamplingOptions|null
+     */
+    public function getSampling()
+    {
+        return $this->sampling;
+    }
+
+    public function hasSampling()
+    {
+        return isset($this->sampling);
+    }
+
+    public function clearSampling()
+    {
+        unset($this->sampling);
+    }
+
+    /**
+     * Absent when the run ran each scenario once and required it to pass.
+     *
+     * Generated from protobuf field <code>optional .livekit.SimulationRun.SamplingOptions sampling = 23;</code>
+     * @param \Livekit\SimulationRun\SamplingOptions $var
+     * @return $this
+     */
+    public function setSampling($var)
+    {
+        GPBUtil::checkMessage($var, \Livekit\SimulationRun\SamplingOptions::class);
+        $this->sampling = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>string persona_model = 24;</code>
+     * @return string
+     */
+    public function getPersonaModel()
+    {
+        return $this->persona_model;
+    }
+
+    /**
+     * Generated from protobuf field <code>string persona_model = 24;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setPersonaModel($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->persona_model = $var;
 
         return $this;
     }

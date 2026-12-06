@@ -22,7 +22,7 @@ class IngressInfo extends \Google\Protobuf\Internal\Message
      */
     protected $name = '';
     /**
-     * Generated from protobuf field <code>string stream_key = 3;</code>
+     * Generated from protobuf field <code>string stream_key = 3 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      */
     protected $stream_key = '';
     /**
@@ -169,7 +169,7 @@ class IngressInfo extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>string stream_key = 3;</code>
+     * Generated from protobuf field <code>string stream_key = 3 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      * @return string
      */
     public function getStreamKey()
@@ -178,7 +178,7 @@ class IngressInfo extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>string stream_key = 3;</code>
+     * Generated from protobuf field <code>string stream_key = 3 [(.logger.sensitivity) = SENSITIVITY_SECRET];</code>
      * @param string $var
      * @return $this
      */

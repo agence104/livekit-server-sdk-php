@@ -18,7 +18,7 @@ class RoomAgentDispatch extends \Google\Protobuf\Internal\Message
      */
     protected $agent_name = '';
     /**
-     * Generated from protobuf field <code>string metadata = 2 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
+     * Generated from protobuf field <code>string metadata = 2 [(.logger.redact_format) = "<redacted ({{ .Size }} bytes)>", (.logger.sensitivity) = SENSITIVITY_PII];</code>
      */
     protected $metadata = '';
     /**
@@ -32,9 +32,16 @@ class RoomAgentDispatch extends \Google\Protobuf\Internal\Message
      */
     protected $deployment = '';
     /**
-     * Generated from protobuf field <code>map<string, string> attributes = 5 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
+     * Generated from protobuf field <code>map<string, string> attributes = 5 [(.logger.redact_format) = "<redacted ({{ .Size }} bytes)>", (.logger.sensitivity) = SENSITIVITY_PII];</code>
      */
     private $attributes;
+    /**
+     * The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
+     * call reads and writes. Empty means the call keeps no durable thread.
+     *
+     * Generated from protobuf field <code>string thread_id = 6;</code>
+     */
+    protected $thread_id = '';
 
     /**
      * Constructor.
@@ -48,6 +55,9 @@ class RoomAgentDispatch extends \Google\Protobuf\Internal\Message
      *           cloud only
      *     @type string $deployment
      *     @type array|\Google\Protobuf\Internal\MapField $attributes
+     *     @type string $thread_id
+     *           The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
+     *           call reads and writes. Empty means the call keeps no durable thread.
      * }
      */
     public function __construct($data = NULL) {
@@ -78,7 +88,7 @@ class RoomAgentDispatch extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>string metadata = 2 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
+     * Generated from protobuf field <code>string metadata = 2 [(.logger.redact_format) = "<redacted ({{ .Size }} bytes)>", (.logger.sensitivity) = SENSITIVITY_PII];</code>
      * @return string
      */
     public function getMetadata()
@@ -87,7 +97,7 @@ class RoomAgentDispatch extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>string metadata = 2 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
+     * Generated from protobuf field <code>string metadata = 2 [(.logger.redact_format) = "<redacted ({{ .Size }} bytes)>", (.logger.sensitivity) = SENSITIVITY_PII];</code>
      * @param string $var
      * @return $this
      */
@@ -148,7 +158,7 @@ class RoomAgentDispatch extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>map<string, string> attributes = 5 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
+     * Generated from protobuf field <code>map<string, string> attributes = 5 [(.logger.redact_format) = "<redacted ({{ .Size }} bytes)>", (.logger.sensitivity) = SENSITIVITY_PII];</code>
      * @return \Google\Protobuf\Internal\MapField
      */
     public function getAttributes()
@@ -157,7 +167,7 @@ class RoomAgentDispatch extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>map<string, string> attributes = 5 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
+     * Generated from protobuf field <code>map<string, string> attributes = 5 [(.logger.redact_format) = "<redacted ({{ .Size }} bytes)>", (.logger.sensitivity) = SENSITIVITY_PII];</code>
      * @param array|\Google\Protobuf\Internal\MapField $var
      * @return $this
      */
@@ -165,6 +175,34 @@ class RoomAgentDispatch extends \Google\Protobuf\Internal\Message
     {
         $arr = GPBUtil::checkMapField($var, \Google\Protobuf\Internal\GPBType::STRING, \Google\Protobuf\Internal\GPBType::STRING);
         $this->attributes = $arr;
+
+        return $this;
+    }
+
+    /**
+     * The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
+     * call reads and writes. Empty means the call keeps no durable thread.
+     *
+     * Generated from protobuf field <code>string thread_id = 6;</code>
+     * @return string
+     */
+    public function getThreadId()
+    {
+        return $this->thread_id;
+    }
+
+    /**
+     * The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
+     * call reads and writes. Empty means the call keeps no durable thread.
+     *
+     * Generated from protobuf field <code>string thread_id = 6;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setThreadId($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->thread_id = $var;
 
         return $this;
     }

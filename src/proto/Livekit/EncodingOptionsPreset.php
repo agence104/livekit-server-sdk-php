@@ -59,6 +59,12 @@ class EncodingOptionsPreset
      * Generated from protobuf enum <code>PORTRAIT_H264_1080P_60 = 7;</code>
      */
     const PORTRAIT_H264_1080P_60 = 7;
+    /**
+     * Skip transcoding. Valid only when specifying a single track with MediaSource
+     *
+     * Generated from protobuf enum <code>PASSTHROUGH = 8;</code>
+     */
+    const PASSTHROUGH = 8;
 
     private static $valueToName = [
         self::H264_720P_30 => 'H264_720P_30',
@@ -69,6 +75,7 @@ class EncodingOptionsPreset
         self::PORTRAIT_H264_720P_60 => 'PORTRAIT_H264_720P_60',
         self::PORTRAIT_H264_1080P_30 => 'PORTRAIT_H264_1080P_30',
         self::PORTRAIT_H264_1080P_60 => 'PORTRAIT_H264_1080P_60',
+        self::PASSTHROUGH => 'PASSTHROUGH',
     ];
 
     public static function name($value)

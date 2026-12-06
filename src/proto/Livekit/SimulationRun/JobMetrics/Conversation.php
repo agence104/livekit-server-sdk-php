@@ -16,7 +16,7 @@ use Google\Protobuf\Internal\GPBUtil;
 class Conversation extends \Google\Protobuf\Internal\Message
 {
     /**
-     * 0-1: latency curve + cut-in/barge-in/missed-turn penalties
+     * 0-1
      *
      * Generated from protobuf field <code>optional float turn_taking_score = 1;</code>
      */
@@ -24,31 +24,25 @@ class Conversation extends \Google\Protobuf\Internal\Message
     /**
      * floor-transfer offset; a gap is > 0, an overlap < 0
      *
-     * Generated from protobuf field <code>optional int32 response_latency_p50_ms = 2;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p50_ms = 2;</code>
      */
-    protected $response_latency_p50_ms = null;
+    protected $heard_e2e_latency_p50_ms = null;
     /**
-     * Generated from protobuf field <code>optional int32 response_latency_p95_ms = 3;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p95_ms = 3;</code>
      */
-    protected $response_latency_p95_ms = null;
+    protected $heard_e2e_latency_p95_ms = null;
     /**
-     * Generated from protobuf field <code>optional int32 response_latency_p99_ms = 4;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p99_ms = 4;</code>
      */
-    protected $response_latency_p99_ms = null;
+    protected $heard_e2e_latency_p99_ms = null;
     /**
-     * one turn's floor-transfer offset, cut-in if negative; job/run serve the percentiles
+     * agent audio continuing past a barge-in
      *
-     * Generated from protobuf field <code>optional int32 response_latency_ms = 16;</code>
+     * Generated from protobuf field <code>optional uint32 time_to_yield_ms = 5;</code>
      */
-    protected $response_latency_ms = null;
+    protected $time_to_yield_ms = null;
     /**
-     * agent audio continuing past a barge-in — per turn: on the barging persona row (presence = barge-in); job: mean
-     *
-     * Generated from protobuf field <code>optional uint32 agent_yield_latency_ms = 5;</code>
-     */
-    protected $agent_yield_latency_ms = null;
-    /**
-     * agent started before the caller's turn ended; 0/1 per turn
+     * agent started before the caller's turn ended
      *
      * Generated from protobuf field <code>optional uint32 eot_misprediction_count = 6;</code>
      */
@@ -70,23 +64,17 @@ class Conversation extends \Google\Protobuf\Internal\Message
      */
     protected $total_speech_ms = null;
     /**
-     * dead air within the conversation
-     *
-     * Generated from protobuf field <code>optional uint32 silence_total_ms = 10;</code>
-     */
-    protected $silence_total_ms = null;
-    /**
-     * gaps past the natural-pause threshold; 0/1 per turn
+     * gaps past the natural-pause threshold
      *
      * Generated from protobuf field <code>optional uint32 awkward_silence_count = 11;</code>
      */
     protected $awkward_silence_count = null;
     /**
-     * the simulated party spoke, the agent never responded; 0/1 per turn
+     * the simulated party spoke, the agent never responded
      *
-     * Generated from protobuf field <code>optional uint32 unanswered_persona_turns = 12;</code>
+     * Generated from protobuf field <code>optional uint32 unanswered_turns = 12;</code>
      */
-    protected $unanswered_persona_turns = null;
+    protected $unanswered_turns = null;
     /**
      * needs the RemoteSession; agent paused for a non-interruption
      *
@@ -94,17 +82,17 @@ class Conversation extends \Google\Protobuf\Internal\Message
      */
     protected $false_interruption_count = null;
     /**
-     * needs the RemoteSession; of those, never resumed
+     * needs the RemoteSession; the agent's own claim
      *
-     * Generated from protobuf field <code>optional uint32 false_interruption_unrecovered_count = 14;</code>
+     * Generated from protobuf field <code>optional uint32 e2e_latency_ms = 15;</code>
      */
-    protected $false_interruption_unrecovered_count = null;
+    protected $e2e_latency_ms = null;
     /**
-     * needs the RemoteSession; the agent's own claim, mean
+     * the caller's acknowledgements over the agent's speech
      *
-     * Generated from protobuf field <code>optional uint32 agent_reported_e2e_latency_ms = 15;</code>
+     * Generated from protobuf field <code>optional uint32 backchannel_count = 16;</code>
      */
-    protected $agent_reported_e2e_latency_ms = null;
+    protected $backchannel_count = null;
 
     /**
      * Constructor.
@@ -113,34 +101,30 @@ class Conversation extends \Google\Protobuf\Internal\Message
      *     Optional. Data for populating the Message object.
      *
      *     @type float $turn_taking_score
-     *           0-1: latency curve + cut-in/barge-in/missed-turn penalties
-     *     @type int $response_latency_p50_ms
+     *           0-1
+     *     @type int $heard_e2e_latency_p50_ms
      *           floor-transfer offset; a gap is > 0, an overlap < 0
-     *     @type int $response_latency_p95_ms
-     *     @type int $response_latency_p99_ms
-     *     @type int $response_latency_ms
-     *           one turn's floor-transfer offset, cut-in if negative; job/run serve the percentiles
-     *     @type int $agent_yield_latency_ms
-     *           agent audio continuing past a barge-in — per turn: on the barging persona row (presence = barge-in); job: mean
+     *     @type int $heard_e2e_latency_p95_ms
+     *     @type int $heard_e2e_latency_p99_ms
+     *     @type int $time_to_yield_ms
+     *           agent audio continuing past a barge-in
      *     @type int $eot_misprediction_count
-     *           agent started before the caller's turn ended; 0/1 per turn
+     *           agent started before the caller's turn ended
      *     @type float $overlap_ratio
      *           overlapping speech / total speech
      *     @type int $overlap_speech_ms
      *           pooling stats for overlap_ratio
      *     @type int $total_speech_ms
-     *     @type int $silence_total_ms
-     *           dead air within the conversation
      *     @type int $awkward_silence_count
-     *           gaps past the natural-pause threshold; 0/1 per turn
-     *     @type int $unanswered_persona_turns
-     *           the simulated party spoke, the agent never responded; 0/1 per turn
+     *           gaps past the natural-pause threshold
+     *     @type int $unanswered_turns
+     *           the simulated party spoke, the agent never responded
      *     @type int $false_interruption_count
      *           needs the RemoteSession; agent paused for a non-interruption
-     *     @type int $false_interruption_unrecovered_count
-     *           needs the RemoteSession; of those, never resumed
-     *     @type int $agent_reported_e2e_latency_ms
-     *           needs the RemoteSession; the agent's own claim, mean
+     *     @type int $e2e_latency_ms
+     *           needs the RemoteSession; the agent's own claim
+     *     @type int $backchannel_count
+     *           the caller's acknowledgements over the agent's speech
      * }
      */
     public function __construct($data = NULL) {
@@ -149,7 +133,7 @@ class Conversation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * 0-1: latency curve + cut-in/barge-in/missed-turn penalties
+     * 0-1
      *
      * Generated from protobuf field <code>optional float turn_taking_score = 1;</code>
      * @return float
@@ -170,7 +154,7 @@ class Conversation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * 0-1: latency curve + cut-in/barge-in/missed-turn penalties
+     * 0-1
      *
      * Generated from protobuf field <code>optional float turn_taking_score = 1;</code>
      * @param float $var
@@ -187,177 +171,141 @@ class Conversation extends \Google\Protobuf\Internal\Message
     /**
      * floor-transfer offset; a gap is > 0, an overlap < 0
      *
-     * Generated from protobuf field <code>optional int32 response_latency_p50_ms = 2;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p50_ms = 2;</code>
      * @return int
      */
-    public function getResponseLatencyP50Ms()
+    public function getHeardE2ELatencyP50Ms()
     {
-        return isset($this->response_latency_p50_ms) ? $this->response_latency_p50_ms : 0;
+        return isset($this->heard_e2e_latency_p50_ms) ? $this->heard_e2e_latency_p50_ms : 0;
     }
 
-    public function hasResponseLatencyP50Ms()
+    public function hasHeardE2ELatencyP50Ms()
     {
-        return isset($this->response_latency_p50_ms);
+        return isset($this->heard_e2e_latency_p50_ms);
     }
 
-    public function clearResponseLatencyP50Ms()
+    public function clearHeardE2ELatencyP50Ms()
     {
-        unset($this->response_latency_p50_ms);
+        unset($this->heard_e2e_latency_p50_ms);
     }
 
     /**
      * floor-transfer offset; a gap is > 0, an overlap < 0
      *
-     * Generated from protobuf field <code>optional int32 response_latency_p50_ms = 2;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p50_ms = 2;</code>
      * @param int $var
      * @return $this
      */
-    public function setResponseLatencyP50Ms($var)
+    public function setHeardE2ELatencyP50Ms($var)
     {
         GPBUtil::checkInt32($var);
-        $this->response_latency_p50_ms = $var;
+        $this->heard_e2e_latency_p50_ms = $var;
 
         return $this;
     }
 
     /**
-     * Generated from protobuf field <code>optional int32 response_latency_p95_ms = 3;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p95_ms = 3;</code>
      * @return int
      */
-    public function getResponseLatencyP95Ms()
+    public function getHeardE2ELatencyP95Ms()
     {
-        return isset($this->response_latency_p95_ms) ? $this->response_latency_p95_ms : 0;
+        return isset($this->heard_e2e_latency_p95_ms) ? $this->heard_e2e_latency_p95_ms : 0;
     }
 
-    public function hasResponseLatencyP95Ms()
+    public function hasHeardE2ELatencyP95Ms()
     {
-        return isset($this->response_latency_p95_ms);
+        return isset($this->heard_e2e_latency_p95_ms);
     }
 
-    public function clearResponseLatencyP95Ms()
+    public function clearHeardE2ELatencyP95Ms()
     {
-        unset($this->response_latency_p95_ms);
+        unset($this->heard_e2e_latency_p95_ms);
     }
 
     /**
-     * Generated from protobuf field <code>optional int32 response_latency_p95_ms = 3;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p95_ms = 3;</code>
      * @param int $var
      * @return $this
      */
-    public function setResponseLatencyP95Ms($var)
+    public function setHeardE2ELatencyP95Ms($var)
     {
         GPBUtil::checkInt32($var);
-        $this->response_latency_p95_ms = $var;
+        $this->heard_e2e_latency_p95_ms = $var;
 
         return $this;
     }
 
     /**
-     * Generated from protobuf field <code>optional int32 response_latency_p99_ms = 4;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p99_ms = 4;</code>
      * @return int
      */
-    public function getResponseLatencyP99Ms()
+    public function getHeardE2ELatencyP99Ms()
     {
-        return isset($this->response_latency_p99_ms) ? $this->response_latency_p99_ms : 0;
+        return isset($this->heard_e2e_latency_p99_ms) ? $this->heard_e2e_latency_p99_ms : 0;
     }
 
-    public function hasResponseLatencyP99Ms()
+    public function hasHeardE2ELatencyP99Ms()
     {
-        return isset($this->response_latency_p99_ms);
+        return isset($this->heard_e2e_latency_p99_ms);
     }
 
-    public function clearResponseLatencyP99Ms()
+    public function clearHeardE2ELatencyP99Ms()
     {
-        unset($this->response_latency_p99_ms);
+        unset($this->heard_e2e_latency_p99_ms);
     }
 
     /**
-     * Generated from protobuf field <code>optional int32 response_latency_p99_ms = 4;</code>
+     * Generated from protobuf field <code>optional int32 heard_e2e_latency_p99_ms = 4;</code>
      * @param int $var
      * @return $this
      */
-    public function setResponseLatencyP99Ms($var)
+    public function setHeardE2ELatencyP99Ms($var)
     {
         GPBUtil::checkInt32($var);
-        $this->response_latency_p99_ms = $var;
+        $this->heard_e2e_latency_p99_ms = $var;
 
         return $this;
     }
 
     /**
-     * one turn's floor-transfer offset, cut-in if negative; job/run serve the percentiles
+     * agent audio continuing past a barge-in
      *
-     * Generated from protobuf field <code>optional int32 response_latency_ms = 16;</code>
+     * Generated from protobuf field <code>optional uint32 time_to_yield_ms = 5;</code>
      * @return int
      */
-    public function getResponseLatencyMs()
+    public function getTimeToYieldMs()
     {
-        return isset($this->response_latency_ms) ? $this->response_latency_ms : 0;
+        return isset($this->time_to_yield_ms) ? $this->time_to_yield_ms : 0;
     }
 
-    public function hasResponseLatencyMs()
+    public function hasTimeToYieldMs()
     {
-        return isset($this->response_latency_ms);
+        return isset($this->time_to_yield_ms);
     }
 
-    public function clearResponseLatencyMs()
+    public function clearTimeToYieldMs()
     {
-        unset($this->response_latency_ms);
+        unset($this->time_to_yield_ms);
     }
 
     /**
-     * one turn's floor-transfer offset, cut-in if negative; job/run serve the percentiles
+     * agent audio continuing past a barge-in
      *
-     * Generated from protobuf field <code>optional int32 response_latency_ms = 16;</code>
+     * Generated from protobuf field <code>optional uint32 time_to_yield_ms = 5;</code>
      * @param int $var
      * @return $this
      */
-    public function setResponseLatencyMs($var)
-    {
-        GPBUtil::checkInt32($var);
-        $this->response_latency_ms = $var;
-
-        return $this;
-    }
-
-    /**
-     * agent audio continuing past a barge-in — per turn: on the barging persona row (presence = barge-in); job: mean
-     *
-     * Generated from protobuf field <code>optional uint32 agent_yield_latency_ms = 5;</code>
-     * @return int
-     */
-    public function getAgentYieldLatencyMs()
-    {
-        return isset($this->agent_yield_latency_ms) ? $this->agent_yield_latency_ms : 0;
-    }
-
-    public function hasAgentYieldLatencyMs()
-    {
-        return isset($this->agent_yield_latency_ms);
-    }
-
-    public function clearAgentYieldLatencyMs()
-    {
-        unset($this->agent_yield_latency_ms);
-    }
-
-    /**
-     * agent audio continuing past a barge-in — per turn: on the barging persona row (presence = barge-in); job: mean
-     *
-     * Generated from protobuf field <code>optional uint32 agent_yield_latency_ms = 5;</code>
-     * @param int $var
-     * @return $this
-     */
-    public function setAgentYieldLatencyMs($var)
+    public function setTimeToYieldMs($var)
     {
         GPBUtil::checkUint32($var);
-        $this->agent_yield_latency_ms = $var;
+        $this->time_to_yield_ms = $var;
 
         return $this;
     }
 
     /**
-     * agent started before the caller's turn ended; 0/1 per turn
+     * agent started before the caller's turn ended
      *
      * Generated from protobuf field <code>optional uint32 eot_misprediction_count = 6;</code>
      * @return int
@@ -378,7 +326,7 @@ class Conversation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * agent started before the caller's turn ended; 0/1 per turn
+     * agent started before the caller's turn ended
      *
      * Generated from protobuf field <code>optional uint32 eot_misprediction_count = 6;</code>
      * @param int $var
@@ -497,43 +445,7 @@ class Conversation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * dead air within the conversation
-     *
-     * Generated from protobuf field <code>optional uint32 silence_total_ms = 10;</code>
-     * @return int
-     */
-    public function getSilenceTotalMs()
-    {
-        return isset($this->silence_total_ms) ? $this->silence_total_ms : 0;
-    }
-
-    public function hasSilenceTotalMs()
-    {
-        return isset($this->silence_total_ms);
-    }
-
-    public function clearSilenceTotalMs()
-    {
-        unset($this->silence_total_ms);
-    }
-
-    /**
-     * dead air within the conversation
-     *
-     * Generated from protobuf field <code>optional uint32 silence_total_ms = 10;</code>
-     * @param int $var
-     * @return $this
-     */
-    public function setSilenceTotalMs($var)
-    {
-        GPBUtil::checkUint32($var);
-        $this->silence_total_ms = $var;
-
-        return $this;
-    }
-
-    /**
-     * gaps past the natural-pause threshold; 0/1 per turn
+     * gaps past the natural-pause threshold
      *
      * Generated from protobuf field <code>optional uint32 awkward_silence_count = 11;</code>
      * @return int
@@ -554,7 +466,7 @@ class Conversation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * gaps past the natural-pause threshold; 0/1 per turn
+     * gaps past the natural-pause threshold
      *
      * Generated from protobuf field <code>optional uint32 awkward_silence_count = 11;</code>
      * @param int $var
@@ -569,37 +481,37 @@ class Conversation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * the simulated party spoke, the agent never responded; 0/1 per turn
+     * the simulated party spoke, the agent never responded
      *
-     * Generated from protobuf field <code>optional uint32 unanswered_persona_turns = 12;</code>
+     * Generated from protobuf field <code>optional uint32 unanswered_turns = 12;</code>
      * @return int
      */
-    public function getUnansweredPersonaTurns()
+    public function getUnansweredTurns()
     {
-        return isset($this->unanswered_persona_turns) ? $this->unanswered_persona_turns : 0;
+        return isset($this->unanswered_turns) ? $this->unanswered_turns : 0;
     }
 
-    public function hasUnansweredPersonaTurns()
+    public function hasUnansweredTurns()
     {
-        return isset($this->unanswered_persona_turns);
+        return isset($this->unanswered_turns);
     }
 
-    public function clearUnansweredPersonaTurns()
+    public function clearUnansweredTurns()
     {
-        unset($this->unanswered_persona_turns);
+        unset($this->unanswered_turns);
     }
 
     /**
-     * the simulated party spoke, the agent never responded; 0/1 per turn
+     * the simulated party spoke, the agent never responded
      *
-     * Generated from protobuf field <code>optional uint32 unanswered_persona_turns = 12;</code>
+     * Generated from protobuf field <code>optional uint32 unanswered_turns = 12;</code>
      * @param int $var
      * @return $this
      */
-    public function setUnansweredPersonaTurns($var)
+    public function setUnansweredTurns($var)
     {
         GPBUtil::checkUint32($var);
-        $this->unanswered_persona_turns = $var;
+        $this->unanswered_turns = $var;
 
         return $this;
     }
@@ -641,73 +553,73 @@ class Conversation extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * needs the RemoteSession; of those, never resumed
+     * needs the RemoteSession; the agent's own claim
      *
-     * Generated from protobuf field <code>optional uint32 false_interruption_unrecovered_count = 14;</code>
+     * Generated from protobuf field <code>optional uint32 e2e_latency_ms = 15;</code>
      * @return int
      */
-    public function getFalseInterruptionUnrecoveredCount()
+    public function getE2ELatencyMs()
     {
-        return isset($this->false_interruption_unrecovered_count) ? $this->false_interruption_unrecovered_count : 0;
+        return isset($this->e2e_latency_ms) ? $this->e2e_latency_ms : 0;
     }
 
-    public function hasFalseInterruptionUnrecoveredCount()
+    public function hasE2ELatencyMs()
     {
-        return isset($this->false_interruption_unrecovered_count);
+        return isset($this->e2e_latency_ms);
     }
 
-    public function clearFalseInterruptionUnrecoveredCount()
+    public function clearE2ELatencyMs()
     {
-        unset($this->false_interruption_unrecovered_count);
+        unset($this->e2e_latency_ms);
     }
 
     /**
-     * needs the RemoteSession; of those, never resumed
+     * needs the RemoteSession; the agent's own claim
      *
-     * Generated from protobuf field <code>optional uint32 false_interruption_unrecovered_count = 14;</code>
+     * Generated from protobuf field <code>optional uint32 e2e_latency_ms = 15;</code>
      * @param int $var
      * @return $this
      */
-    public function setFalseInterruptionUnrecoveredCount($var)
+    public function setE2ELatencyMs($var)
     {
         GPBUtil::checkUint32($var);
-        $this->false_interruption_unrecovered_count = $var;
+        $this->e2e_latency_ms = $var;
 
         return $this;
     }
 
     /**
-     * needs the RemoteSession; the agent's own claim, mean
+     * the caller's acknowledgements over the agent's speech
      *
-     * Generated from protobuf field <code>optional uint32 agent_reported_e2e_latency_ms = 15;</code>
+     * Generated from protobuf field <code>optional uint32 backchannel_count = 16;</code>
      * @return int
      */
-    public function getAgentReportedE2ELatencyMs()
+    public function getBackchannelCount()
     {
-        return isset($this->agent_reported_e2e_latency_ms) ? $this->agent_reported_e2e_latency_ms : 0;
+        return isset($this->backchannel_count) ? $this->backchannel_count : 0;
     }
 
-    public function hasAgentReportedE2ELatencyMs()
+    public function hasBackchannelCount()
     {
-        return isset($this->agent_reported_e2e_latency_ms);
+        return isset($this->backchannel_count);
     }
 
-    public function clearAgentReportedE2ELatencyMs()
+    public function clearBackchannelCount()
     {
-        unset($this->agent_reported_e2e_latency_ms);
+        unset($this->backchannel_count);
     }
 
     /**
-     * needs the RemoteSession; the agent's own claim, mean
+     * the caller's acknowledgements over the agent's speech
      *
-     * Generated from protobuf field <code>optional uint32 agent_reported_e2e_latency_ms = 15;</code>
+     * Generated from protobuf field <code>optional uint32 backchannel_count = 16;</code>
      * @param int $var
      * @return $this
      */
-    public function setAgentReportedE2ELatencyMs($var)
+    public function setBackchannelCount($var)
     {
         GPBUtil::checkUint32($var);
-        $this->agent_reported_e2e_latency_ms = $var;
+        $this->backchannel_count = $var;
 
         return $this;
     }

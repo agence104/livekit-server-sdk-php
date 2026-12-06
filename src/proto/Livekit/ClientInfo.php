@@ -48,7 +48,7 @@ class ClientInfo extends \Google\Protobuf\Internal\Message
      */
     protected $browser_version = '';
     /**
-     * Generated from protobuf field <code>string address = 9;</code>
+     * Generated from protobuf field <code>string address = 9 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
      */
     protected $address = '';
     /**
@@ -287,7 +287,7 @@ class ClientInfo extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>string address = 9;</code>
+     * Generated from protobuf field <code>string address = 9 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
      * @return string
      */
     public function getAddress()
@@ -296,7 +296,7 @@ class ClientInfo extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * Generated from protobuf field <code>string address = 9;</code>
+     * Generated from protobuf field <code>string address = 9 [(.logger.sensitivity) = SENSITIVITY_PII];</code>
      * @param string $var
      * @return $this
      */

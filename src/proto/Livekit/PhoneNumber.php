@@ -22,6 +22,12 @@ class PhoneNumber extends \Google\Protobuf\Internal\Message
      */
     protected $id = '';
     /**
+     * Human-readable name/label for the phone number
+     *
+     * Generated from protobuf field <code>string name = 17;</code>
+     */
+    protected $name = '';
+    /**
      * Phone number in E.164 format (e.g., "+14155552671")
      *
      * Generated from protobuf field <code>string e164_format = 2;</code>
@@ -88,6 +94,18 @@ class PhoneNumber extends \Google\Protobuf\Internal\Message
      */
     protected $status = 0;
     /**
+     * Inbound calling status
+     *
+     * Generated from protobuf field <code>.livekit.PhoneNumberInboundStatus inbound_status = 18;</code>
+     */
+    protected $inbound_status = 0;
+    /**
+     * Outbound calling status
+     *
+     * Generated from protobuf field <code>.livekit.PhoneNumberOutboundStatus outbound_status = 19;</code>
+     */
+    protected $outbound_status = 0;
+    /**
      * Assignment timestamp
      *
      * Generated from protobuf field <code>.google.protobuf.Timestamp assigned_at = 13;</code>
@@ -121,6 +139,8 @@ class PhoneNumber extends \Google\Protobuf\Internal\Message
      *
      *     @type string $id
      *           Unique identifier
+     *     @type string $name
+     *           Human-readable name/label for the phone number
      *     @type string $e164_format
      *           Phone number in E.164 format (e.g., "+14155552671")
      *     @type string $country_code
@@ -143,6 +163,10 @@ class PhoneNumber extends \Google\Protobuf\Internal\Message
      *           Available capabilities (e.g., "voice", "sms")
      *     @type int $status
      *           Current status
+     *     @type int $inbound_status
+     *           Inbound calling status
+     *     @type int $outbound_status
+     *           Outbound calling status
      *     @type \Google\Protobuf\Timestamp $assigned_at
      *           Assignment timestamp
      *     @type \Google\Protobuf\Timestamp $released_at
@@ -180,6 +204,32 @@ class PhoneNumber extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->id = $var;
+
+        return $this;
+    }
+
+    /**
+     * Human-readable name/label for the phone number
+     *
+     * Generated from protobuf field <code>string name = 17;</code>
+     * @return string
+     */
+    public function getName()
+    {
+        return $this->name;
+    }
+
+    /**
+     * Human-readable name/label for the phone number
+     *
+     * Generated from protobuf field <code>string name = 17;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setName($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->name = $var;
 
         return $this;
     }
@@ -486,6 +536,58 @@ class PhoneNumber extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkEnum($var, \Livekit\PhoneNumberStatus::class);
         $this->status = $var;
+
+        return $this;
+    }
+
+    /**
+     * Inbound calling status
+     *
+     * Generated from protobuf field <code>.livekit.PhoneNumberInboundStatus inbound_status = 18;</code>
+     * @return int
+     */
+    public function getInboundStatus()
+    {
+        return $this->inbound_status;
+    }
+
+    /**
+     * Inbound calling status
+     *
+     * Generated from protobuf field <code>.livekit.PhoneNumberInboundStatus inbound_status = 18;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setInboundStatus($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\PhoneNumberInboundStatus::class);
+        $this->inbound_status = $var;
+
+        return $this;
+    }
+
+    /**
+     * Outbound calling status
+     *
+     * Generated from protobuf field <code>.livekit.PhoneNumberOutboundStatus outbound_status = 19;</code>
+     * @return int
+     */
+    public function getOutboundStatus()
+    {
+        return $this->outbound_status;
+    }
+
+    /**
+     * Outbound calling status
+     *
+     * Generated from protobuf field <code>.livekit.PhoneNumberOutboundStatus outbound_status = 19;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setOutboundStatus($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\PhoneNumberOutboundStatus::class);
+        $this->outbound_status = $var;
 
         return $this;
     }

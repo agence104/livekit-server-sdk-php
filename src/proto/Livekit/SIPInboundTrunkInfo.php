@@ -100,6 +100,12 @@ class SIPInboundTrunkInfo extends \Google\Protobuf\Internal\Message
      */
     protected $ringing_timeout = null;
     /**
+     * SIP status code if ringing_timeout elapses. Unset means using system default.
+     *
+     * Generated from protobuf field <code>.livekit.SIPStatusCode ringing_timeout_status = 21;</code>
+     */
+    protected $ringing_timeout_status = 0;
+    /**
      * Max call duration.
      *
      * Generated from protobuf field <code>.google.protobuf.Duration max_call_duration = 12;</code>
@@ -166,6 +172,8 @@ class SIPInboundTrunkInfo extends \Google\Protobuf\Internal\Message
      *           lowercase header names should be used, for example: sip.h.x-custom-header.
      *     @type \Google\Protobuf\Duration $ringing_timeout
      *           Max time for the caller to wait for track subscription.
+     *     @type int $ringing_timeout_status
+     *           SIP status code if ringing_timeout elapses. Unset means using system default.
      *     @type \Google\Protobuf\Duration $max_call_duration
      *           Max call duration.
      *     @type bool $krisp_enabled
@@ -554,6 +562,32 @@ class SIPInboundTrunkInfo extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Google\Protobuf\Duration::class);
         $this->ringing_timeout = $var;
+
+        return $this;
+    }
+
+    /**
+     * SIP status code if ringing_timeout elapses. Unset means using system default.
+     *
+     * Generated from protobuf field <code>.livekit.SIPStatusCode ringing_timeout_status = 21;</code>
+     * @return int
+     */
+    public function getRingingTimeoutStatus()
+    {
+        return $this->ringing_timeout_status;
+    }
+
+    /**
+     * SIP status code if ringing_timeout elapses. Unset means using system default.
+     *
+     * Generated from protobuf field <code>.livekit.SIPStatusCode ringing_timeout_status = 21;</code>
+     * @param int $var
+     * @return $this
+     */
+    public function setRingingTimeoutStatus($var)
+    {
+        GPBUtil::checkEnum($var, \Livekit\SIPStatusCode::class);
+        $this->ringing_timeout_status = $var;
 
         return $this;
     }
