@@ -3,7 +3,6 @@
     "description": "Server-side SDK for LiveKit.",
     "type": "library",
     "license": "MIT",
-    "version": "1.3.5",
     "authors": [
         {
             "name": "Agence 10-4",
@@ -13,10 +12,10 @@
     "require": {
         "php": "^8.1",
         "firebase/php-jwt": "^7.0.0",
-        "twirp/twirp": "^0.9.1|^0.14.0",
+        "twirp/twirp": "^0.9.1|^0.14.0|^0.15.0",
         "google/protobuf": "^3.23|^4.0|^5.0",
-        "guzzlehttp/guzzle": "^6.3|^7.0",
-        "guzzlehttp/psr7": "^1.6.1|^2.0"
+        "guzzlehttp/guzzle": "^7.0",
+        "guzzlehttp/psr7": "^2.0"
     },
     "autoload": {
         "psr-4": {
@@ -24,6 +23,9 @@
             "GPBMetadata\\": "src/proto/GPBMetadata",
             "Livekit\\": "src/proto/Livekit"
         }
+    },
+    "suggest": {
+        "ext-bcmath": "Required to decode webhook events, and tokens whose room configuration carries an egress, unless the protobuf extension is installed."
     },
     "require-dev": {
         "phpunit/phpunit": "^9.0",
