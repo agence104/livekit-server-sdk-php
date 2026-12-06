@@ -2,10 +2,17 @@
 
 namespace Agence104\LiveKit;
 
+use Agence104\LiveKit\Traits\CaseConverter;
+use Agence104\LiveKit\Traits\JsonMessageDecoder;
+use Livekit\ProxyConfig;
+use Livekit\RoomEgress;
+
 /**
  * Defines the room configuration for the access token.
  */
 class RoomConfiguration {
+  use CaseConverter;
+  use JsonMessageDecoder;
 
   /**
    * Used as ID, must be unique.
@@ -26,6 +33,16 @@ class RoomConfiguration {
    * Limit number of participants that can be in a room, excluding Egress and Ingress participants.
    */
   protected ?int $maxParticipants = NULL;
+
+  /**
+   * Metadata of the room.
+   */
+  protected ?string $metadata = NULL;
+
+  /**
+   * Egress to start automatically when the room is created.
+   */
+  protected ?RoomEgress $egress = NULL;
 
   /**
    * Playout delay of subscriber.
@@ -51,17 +68,44 @@ class RoomConfiguration {
   protected ?array $agents = NULL;
 
   /**
+   * Tags of the room.
+   *
+   * @var array<string, string>|null
+   */
+  protected ?array $tags = NULL;
+
+  /**
    * RoomConfiguration class constructor.
    *
    * @param array $properties
    *   A list of properties with values to assign upon initializing the class.
+   *
+   * @throws \Exception
+   *   When an agent dispatch is not an accepted form, or an egress given in
+   *   protojson form cannot be decoded (it needs the bcmath or protobuf PHP
+   *   extension).
    */
   public function __construct(array $properties = []) {
-    foreach ($properties as $property => $value) {
-      if (property_exists($this, $property)) {
-        $this->{$property} = $value;
-      }
+    $this->assignProperties($properties);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function convertPropertyValue(string $property, mixed $value): mixed {
+    if ($property === 'agents' && is_array($value)) {
+      return array_map([RoomAgentDispatch::class, 'from'], $value);
     }
+    // A decoded roomConfig claim carries the egress in protojson form;
+    // rebuild the message so getEgress() always returns a RoomEgress.
+    if ($property === 'egress' && (is_array($value) || $value instanceof \stdClass)) {
+      $egress = new RoomEgress();
+      if ($value !== []) {
+        $this->mergeJsonMessage($egress, json_encode($value), TRUE, 'a room configuration egress');
+      }
+      return $egress;
+    }
+    return $value;
   }
 
   /**
@@ -157,6 +201,179 @@ class RoomConfiguration {
   }
 
   /**
+   * Get the room metadata.
+   *
+   * @return string|null
+   *   The room metadata.
+   */
+  public function getMetadata(): ?string {
+    return $this->metadata;
+  }
+
+  /**
+   * Set the room metadata.
+   *
+   * @param string|null $metadata
+   *   The room metadata.
+   *
+   * @return $this
+   */
+  public function setMetadata(?string $metadata): self {
+    $this->metadata = $metadata;
+    return $this;
+  }
+
+  /**
+   * Get the egress configuration.
+   *
+   * @return \Livekit\RoomEgress|null
+   *   The egress to start when the room is created.
+   */
+  public function getEgress(): ?RoomEgress {
+    return $this->egress;
+  }
+
+  /**
+   * Set the egress configuration.
+   *
+   * @param \Livekit\RoomEgress|null $egress
+   *   The egress to start when the room is created.
+   *
+   * @return $this
+   */
+  public function setEgress(?RoomEgress $egress): self {
+    $this->egress = $egress;
+    return $this;
+  }
+
+  /**
+   * Check that the egress configuration carries no sensitive credentials.
+   *
+   * Access tokens are signed, not encrypted, so anyone holding one can read
+   * its room configuration. This rejects storage secrets (S3 and AliOSS
+   * secrets, GCP credentials, Azure account keys) in any egress output, and
+   * any room composite stream output, whose URLs carry stream keys. It does
+   * not validate the credentials themselves.
+   *
+   * @throws \Exception
+   *   When the egress configuration contains sensitive credentials.
+   */
+  public function checkCredentials(): void {
+    if ($this->egress === NULL) {
+      return;
+    }
+
+    // Stream URLs carry stream keys.
+    $hasStream = FALSE;
+    $outputs = [];
+    if ($this->egress->hasRoom()) {
+      $room = $this->egress->getRoom();
+      $hasStream = $room->hasStream() || count($room->getStreamOutputs()) > 0;
+      $outputs[] = $room->getFile();
+      $outputs[] = $room->getSegments();
+      array_push(
+        $outputs,
+        ...iterator_to_array($room->getFileOutputs()),
+        ...iterator_to_array($room->getSegmentOutputs()),
+        ...iterator_to_array($room->getImageOutputs())
+      );
+    }
+    if ($this->egress->hasParticipant()) {
+      $participant = $this->egress->getParticipant();
+      array_push(
+        $outputs,
+        ...iterator_to_array($participant->getFileOutputs()),
+        ...iterator_to_array($participant->getSegmentOutputs())
+      );
+    }
+    if ($this->egress->hasTracks()) {
+      $outputs[] = $this->egress->getTracks();
+    }
+
+    $hasSecret = FALSE;
+    foreach ($outputs as $output) {
+      if ($output !== NULL && $this->outputHasCredentials($output)) {
+        $hasSecret = TRUE;
+        break;
+      }
+    }
+
+    if ($hasStream || $hasSecret) {
+      throw new \Exception('Room configuration should not contain sensitive credentials.');
+    }
+  }
+
+  /**
+   * Check whether an egress output's storage upload carries a secret.
+   *
+   * @param \Livekit\EncodedFileOutput|\Livekit\SegmentedFileOutput|\Livekit\ImageOutput|\Livekit\AutoTrackEgress $output
+   *   The egress output.
+   *
+   * @return bool
+   *   TRUE when the output holds a storage secret.
+   */
+  private function outputHasCredentials(object $output): bool {
+    if ($output->hasS3()) {
+      $s3 = $output->getS3();
+      if ($s3->getSecret() !== ''
+        || $s3->getSessionToken() !== ''
+        || $s3->getAssumeRoleExternalId() !== ''
+        || $this->proxyHasPassword($s3->getProxy())) {
+        return TRUE;
+      }
+    }
+    if ($output->hasGcp()) {
+      $gcp = $output->getGcp();
+      if ($gcp->getCredentials() !== '' || $this->proxyHasPassword($gcp->getProxy())) {
+        return TRUE;
+      }
+    }
+    return ($output->hasAzure() && $output->getAzure()->getAccountKey() !== '')
+      || ($output->hasAliOSS() && $output->getAliOSS()->getSecret() !== '');
+  }
+
+  /**
+   * Check whether a storage proxy carries a password.
+   *
+   * @param \Livekit\ProxyConfig|null $proxy
+   *   The proxy configuration.
+   *
+   * @return bool
+   *   TRUE when the password field is set, or the URL embeds one, as in
+   *   http://user:password@proxy.
+   */
+  private function proxyHasPassword(?ProxyConfig $proxy): bool {
+    if ($proxy === NULL) {
+      return FALSE;
+    }
+    return $proxy->getPassword() !== ''
+      || preg_match('#^(?:[a-z][a-z0-9+.-]*://)?[^/?\#@]*:[^/?\#@]*@#i', $proxy->getUrl()) === 1;
+  }
+
+  /**
+   * Get the room tags.
+   *
+   * @return array<string, string>|null
+   *   The room tags.
+   */
+  public function getTags(): ?array {
+    return $this->tags;
+  }
+
+  /**
+   * Set the room tags.
+   *
+   * @param array<string, string>|null $tags
+   *   The room tags. Keys are kept as given.
+   *
+   * @return $this
+   */
+  public function setTags(?array $tags): self {
+    $this->tags = $tags;
+    return $this;
+  }
+
+  /**
    * Get the minimum playout delay.
    *
    * @return int|null
@@ -239,11 +456,15 @@ class RoomConfiguration {
    * Set the agents that should be dispatched to this room.
    *
    * @param \Agence104\LiveKit\RoomAgentDispatch[]|null $agents
-   *   The agents array.
+   *   The agents array. Entries may take any form accepted by
+   *   RoomAgentDispatch::from().
    *
    * @return $this
    */
   public function setAgents(?array $agents): self {
+    if ($agents !== NULL) {
+      $agents = array_map([RoomAgentDispatch::class, 'from'], $agents);
+    }
     $this->agents = $agents;
     return $this;
   }
@@ -259,13 +480,29 @@ class RoomConfiguration {
     $vars = get_object_vars($this);
 
     foreach ($vars as $key => $value) {
-      if ($value !== null) {
+      if ($value !== NULL) {
         if ($key === 'agents' && is_array($value)) {
           $data[$key] = [];
           foreach ($value as $agent) {
             $data[$key][] = $agent->getData();
           }
-        } else {
+        }
+        elseif ($key === 'egress') {
+          // Emit the protojson form as objects, so empty nested messages
+          // encode as {} rather than [] in the claim; an empty egress is
+          // the same as none.
+          $json = $value->serializeToJsonString();
+          if ($json !== '{}') {
+            $data[$key] = json_decode($json);
+          }
+        }
+        elseif ($key === 'tags') {
+          // An empty map is the same as none, and would encode as a list.
+          if ($value !== []) {
+            $data[$key] = $value;
+          }
+        }
+        else {
           $data[$key] = $value;
         }
       }

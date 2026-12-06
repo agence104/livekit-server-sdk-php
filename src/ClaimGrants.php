@@ -23,12 +23,39 @@ class ClaimGrants {
   protected ?SIPGrant $sipGrant = NULL;
 
   /**
-   * The Access Token Grants.
+   * The Agent Access Token Grants.
+   */
+  protected ?AgentGrant $agentGrant = NULL;
+
+  /**
+   * The Inference Access Token Grants.
+   */
+  protected ?InferenceGrant $inferenceGrant = NULL;
+
+  /**
+   * The Observability Access Token Grants.
+   */
+  protected ?ObservabilityGrant $observabilityGrant = NULL;
+
+  /**
+   * The participant kind.
+   */
+  protected ?string $kind = NULL;
+
+  /**
+   * Details about the participant kind.
+   *
+   * @var string[]|null
+   */
+  protected ?array $kindDetails = NULL;
+
+  /**
+   * The participant metadata.
    */
   protected ?string $metadata = NULL;
 
   /**
-   * The Access Token Grants.
+   * The SHA256 hash of the token.
    */
   protected ?string $sha256 = NULL;
 
@@ -36,6 +63,11 @@ class ClaimGrants {
    * Custom attributes to be passed to participants.
    */
   protected ?array $attributes = NULL;
+
+  /**
+   * Room preset to use if this participant initiates the room.
+   */
+  protected ?string $roomPreset = NULL;
 
   /**
    * Room configuration to use if this participant initiates the room.
@@ -47,23 +79,29 @@ class ClaimGrants {
    *
    * @param array $properties
    *   A list of properties with values to assign upon initializing the class.
+   *   Grants and the room configuration may be given as objects or as
+   *   property arrays.
    */
   public function __construct(array $properties = []) {
+    $classes = [
+      'videoGrant' => VideoGrant::class,
+      'sipGrant' => SIPGrant::class,
+      'agentGrant' => AgentGrant::class,
+      'inferenceGrant' => InferenceGrant::class,
+      'observabilityGrant' => ObservabilityGrant::class,
+      'roomConfig' => RoomConfiguration::class,
+    ];
     foreach ($properties as $property => $value) {
-      if (property_exists($this, $property)) {
-        if ($property == 'videoGrant') {
-          $this->{$property} = new VideoGrant($value);
-        }
-        elseif ($property == 'sipGrant') {
-          $this->{$property} = new SIPGrant($value);
-        }
-        elseif ($property == 'roomConfig') {
-          $this->{$property} = new RoomConfiguration($value);
-        }
-        else {
-          $this->{$property} = $value;
-        }
+      if (!property_exists($this, $property)) {
+        continue;
       }
+      if (isset($classes[$property]) && is_array($value)) {
+        $value = new $classes[$property]($value);
+      }
+      elseif ($property === 'kindDetails' && is_array($value)) {
+        $value = array_values($value);
+      }
+      $this->{$property} = $value;
     }
   }
 
@@ -137,6 +175,123 @@ class ClaimGrants {
   }
 
   /**
+   * Get the agent grant.
+   *
+   * @return null|\Agence104\LiveKit\AgentGrant
+   *   The agent grant.
+   */
+  public function getAgentGrant(): ?AgentGrant {
+    return $this->agentGrant;
+  }
+
+  /**
+   * Set the agent grant.
+   *
+   * @param \Agence104\LiveKit\AgentGrant $agentGrant
+   *   The agent grant.
+   *
+   * @return $this
+   */
+  public function setAgentGrant(AgentGrant $agentGrant): self {
+    $this->agentGrant = $agentGrant;
+    return $this;
+  }
+
+  /**
+   * Get the inference grant.
+   *
+   * @return null|\Agence104\LiveKit\InferenceGrant
+   *   The inference grant.
+   */
+  public function getInferenceGrant(): ?InferenceGrant {
+    return $this->inferenceGrant;
+  }
+
+  /**
+   * Set the inference grant.
+   *
+   * @param \Agence104\LiveKit\InferenceGrant $inferenceGrant
+   *   The inference grant.
+   *
+   * @return $this
+   */
+  public function setInferenceGrant(InferenceGrant $inferenceGrant): self {
+    $this->inferenceGrant = $inferenceGrant;
+    return $this;
+  }
+
+  /**
+   * Get the observability grant.
+   *
+   * @return null|\Agence104\LiveKit\ObservabilityGrant
+   *   The observability grant.
+   */
+  public function getObservabilityGrant(): ?ObservabilityGrant {
+    return $this->observabilityGrant;
+  }
+
+  /**
+   * Set the observability grant.
+   *
+   * @param \Agence104\LiveKit\ObservabilityGrant $observabilityGrant
+   *   The observability grant.
+   *
+   * @return $this
+   */
+  public function setObservabilityGrant(ObservabilityGrant $observabilityGrant): self {
+    $this->observabilityGrant = $observabilityGrant;
+    return $this;
+  }
+
+  /**
+   * Get the participant kind.
+   *
+   * @return string|null
+   *   The participant kind.
+   */
+  public function getKind(): ?string {
+    return $this->kind;
+  }
+
+  /**
+   * Set the participant kind.
+   *
+   * @param string $kind
+   *   The participant kind.
+   *
+   * @return $this
+   */
+  public function setKind(string $kind): self {
+    $this->kind = $kind;
+    return $this;
+  }
+
+  /**
+   * Get the participant kind details.
+   *
+   * @return string[]|null
+   *   The participant kind details.
+   */
+  public function getKindDetails(): ?array {
+    return $this->kindDetails;
+  }
+
+  /**
+   * Set the participant kind details.
+   *
+   * @param string[]|null $kindDetails
+   *   Lowercase \Livekit\ParticipantInfo\KindDetail names, e.g.
+   *   ['cloud_agent'] or ['connector_twilio']. Keys are dropped, so the
+   *   claim is always a list.
+   *
+   * @return $this
+   */
+  public function setKindDetails(?array $kindDetails): self {
+    $this->kindDetails = $kindDetails === NULL ? NULL : array_values($kindDetails);
+    return $this;
+  }
+
+  /**
    * Get the metadata of the participant.
    *
    * @return null|string
@@ -162,10 +317,10 @@ class ClaimGrants {
   /**
    * Get the SHA256 hash of the AccessToken.
    *
-   * @return string
-   *   The SHA256 hash of the AccessToken.
+   * @return string|null
+   *   The SHA256 hash of the AccessToken, or NULL when it carries none.
    */
-  public function getSha256(): string {
+  public function getSha256(): ?string {
     return $this->sha256;
   }
 
@@ -206,6 +361,29 @@ class ClaimGrants {
   }
 
   /**
+   * Get the room preset.
+   *
+   * @return string|null
+   *   The room preset.
+   */
+  public function getRoomPreset(): ?string {
+    return $this->roomPreset;
+  }
+
+  /**
+   * Set the room preset.
+   *
+   * @param string|null $roomPreset
+   *   The room preset.
+   *
+   * @return $this
+   */
+  public function setRoomPreset(?string $roomPreset): self {
+    $this->roomPreset = $roomPreset;
+    return $this;
+  }
+
+  /**
    * Get the room configuration.
    *
    * @return \Agence104\LiveKit\RoomConfiguration|null
@@ -237,15 +415,25 @@ class ClaimGrants {
   public function getData(): array {
     $data = [
       'name' => $this->name,
+      'kind' => $this->kind,
+      'kindDetails' => $this->kindDetails === NULL ? NULL : array_values($this->kindDetails),
       'metadata' => $this->metadata,
       'sha256' => $this->sha256,
       'video' => $this->videoGrant ? $this->videoGrant->getData() : NULL,
       'sip' => $this->sipGrant ? $this->sipGrant->getData() : NULL,
+      'agent' => $this->agentGrant ? $this->agentGrant->getData() : NULL,
+      'inference' => $this->inferenceGrant ? $this->inferenceGrant->getData() : NULL,
+      'observability' => $this->observabilityGrant ? $this->observabilityGrant->getData() : NULL,
       'attributes' => $this->attributes,
+      'roomPreset' => $this->roomPreset,
       'roomConfig' => $this->roomConfig ? $this->roomConfig->getData() : NULL,
     ];
 
-    return array_filter($data);
+    // Drop unset values, empty strings and empty collections, while keeping
+    // falsy-but-meaningful scalars such as the string "0".
+    return array_filter($data, function ($v) {
+      return $v !== NULL && $v !== '' && $v !== [];
+    });
   }
 
 }
