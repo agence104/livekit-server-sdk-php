@@ -45,6 +45,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          extensions: bcmath
           tools: composer:v2
           coverage: none
 
@@ -89,61 +90,13 @@ jobs:
           sleep 5
           echo "Load test started with PID $(cat /tmp/loadtest.pid)"
 
-      - name: Start RTMP test server
-        run: |
-          docker run -d --name rtmp-server -p 1935:1935 tiangolo/nginx-rtmp
-          sleep 5
-          # Verify RTMP server is running
-          docker ps | grep rtmp-server || (echo "RTMP server failed to start" && exit 1)
-
-      - name: Install bore (TCP tunnel)
-        run: |
-          curl -L https://github.com/ekzhang/bore/releases/download/v0.5.0/bore-v0.5.0-x86_64-unknown-linux-musl.tar.gz -o bore.tar.gz
-          tar -xzf bore.tar.gz
-          chmod +x bore
-          sudo mv bore /usr/local/bin/
-
-      - name: Start TCP tunnel for RTMP
-        run: |
-          bore local 1935 --to bore.pub > /tmp/bore.log 2>&1 &
-          BORE_PID=$!
-          sleep 5
-          # Extract public URL from bore output (format: Listening on bore.pub:port)
-          BORE_PORT=$(grep -oE 'bore\.pub:[0-9]+' /tmp/bore.log | head -1 | cut -d: -f2)
-          if [ -z "$BORE_PORT" ]; then
-            # Try alternative format: "Listening on bore.pub:12345"
-            BORE_PORT=$(grep -oE 'Listening on bore\.pub:[0-9]+' /tmp/bore.log | head -1 | cut -d: -f2)
-          fi
-          if [ -z "$BORE_PORT" ]; then
-            echo "Failed to extract bore tunnel port. Log:"
-            cat /tmp/bore.log
-            exit 1
-          fi
-          # Verify tunnel is working by checking if process is still running
-          if ! ps -p $BORE_PID > /dev/null 2>&1; then
-            echo "Bore tunnel process died. Log:"
-            cat /tmp/bore.log
-            exit 1
-          fi
-          # Generate short unique ID for RTMP stream keys (4 hex chars = 65536 combinations)
-          RTMP_ID=$(openssl rand -hex 2)
-          BORE_RTMP="rtmp://bore.pub:$BORE_PORT"
-          echo "RTMP_URL=$BORE_RTMP/live/test$RTMP_ID" >> $GITHUB_ENV
-          echo "RTMP_URL2=$BORE_RTMP/live/test2$RTMP_ID" >> $GITHUB_ENV
-          echo "Public RTMP URL: $BORE_RTMP"
-          echo "RTMP stream paths: /live/test$RTMP_ID and /live/test2$RTMP_ID"
-          echo "Bore PID: $BORE_PID"
-          echo "Waiting additional 5 seconds for tunnel to stabilize..."
-          sleep 5
-          cat /tmp/bore.log
-
       - name: Run tests
         env:
           LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
           LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
           LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
-          LIVEKIT_EGRESS_RTMP_URL: ${{ env.RTMP_URL || secrets.LIVEKIT_EGRESS_RTMP_URL }}
-          LIVEKIT_EGRESS_RTMP_URL2: ${{ env.RTMP_URL2 || secrets.LIVEKIT_EGRESS_RTMP_URL2 }}
+          LIVEKIT_EGRESS_RTMP_URL: ${{ secrets.LIVEKIT_EGRESS_RTMP_URL }}
+          LIVEKIT_EGRESS_RTMP_URL2: ${{ secrets.LIVEKIT_EGRESS_RTMP_URL2 }}
         run: |
           if [ -z "$LIVEKIT_URL" ] || [ -z "$LIVEKIT_API_KEY" ] || [ -z "$LIVEKIT_API_SECRET" ]; then
             echo "::warning::LiveKit secrets not configured. Tests will be skipped."
