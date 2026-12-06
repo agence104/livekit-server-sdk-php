@@ -24,6 +24,13 @@ class IngressServiceClientTest extends TestCase {
   private string $mainRoom;
 
   /**
+   * IDs of the ingresses created by this test run.
+   *
+   * @var string[]
+   */
+  private static array $createdIngressIds = [];
+
+  /**
    * Sets up the test environment.
    */
   protected function setUp(): void {
@@ -40,16 +47,22 @@ class IngressServiceClientTest extends TestCase {
    * Tears down the test environment.
    */
   public static function tearDownAfterClass(): void {
+    // Only remove the ingresses this test run created, so pointing the suite
+    // at a shared project never deletes existing ingresses.
     try {
       $client = new IngressServiceClient();
-      // Remove all ingress.
-      $response = $client->listIngress();
-      foreach ($response->getItems() as $ingress) {
-        $client->deleteIngress($ingress->getIngressId());
+      foreach (self::$createdIngressIds as $ingressId) {
+        try {
+          $client->deleteIngress($ingressId);
+        }
+        catch (\Exception $e) {
+          // Already deleted by the test chain.
+        }
       }
     }
     catch (\Exception $e) {
     }
+    self::$createdIngressIds = [];
     parent::tearDownAfterClass();
   }
 
@@ -84,14 +97,17 @@ class IngressServiceClientTest extends TestCase {
       $this->mainRoom,
       $participantIdentity,
       $participantName,
+      participantMetadata: '{"source":"test"}',
     );
     $this->assertInstanceOf(IngressInfo::class, $response);
     $this->assertNotEmpty($response->getIngressId());
+    self::$createdIngressIds[] = $response->getIngressId();
     $this->assertNotEmpty($response->getStreamKey());
     $this->assertNotEmpty($response->getUrl());
     $this->assertEquals($name, $response->getName());
     $this->assertEquals($participantIdentity, $response->getParticipantIdentity());
     $this->assertEquals($participantName, $response->getParticipantName());
+    $this->assertEquals('{"source":"test"}', $response->getParticipantMetadata());
 
     return $response->getIngressId();
   }
@@ -115,13 +131,43 @@ class IngressServiceClientTest extends TestCase {
       $name,
       '',
       $participantIdentity,
-      $participantName
+      $participantName,
+      participantMetadata: '{"source":"updated"}',
+      enabled: FALSE
     );
     $this->assertInstanceOf(IngressInfo::class, $response);
     $this->assertEquals($name, $response->getName());
     $this->assertEquals($participantIdentity, $response->getParticipantIdentity());
     $this->assertEquals($participantName, $response->getParticipantName());
     $this->assertEquals($this->mainRoom, $response->getRoomName());
+    $this->assertEquals('{"source":"updated"}', $response->getParticipantMetadata());
+    $this->assertTrue($response->hasEnabled());
+    $this->assertFalse($response->getEnabled());
+  }
+
+  /**
+   * Tests that an update leaves the transcoding setting it was not given.
+   *
+   * A WHIP ingress created without transcoding must keep it disabled when
+   * only its name is updated.
+   */
+  public function testUpdateIngressKeepsTranscodingSetting(): void {
+    $created = $this->client->createIngress(
+      IngressInput::WHIP_INPUT,
+      'testIngress-' . uniqid(),
+      $this->mainRoom,
+      'ingress-whip-user',
+      enableTranscoding: FALSE
+    );
+    self::$createdIngressIds[] = $created->getIngressId();
+    $this->assertFalse($created->getEnableTranscoding());
+
+    $renamed = 'testIngress-' . uniqid();
+    $updated = $this->client->updateIngress($created->getIngressId(), $renamed);
+    $this->assertEquals($renamed, $updated->getName());
+    $this->assertFalse($updated->getEnableTranscoding());
+
+    $this->client->deleteIngress($created->getIngressId());
   }
 
   /**
@@ -130,13 +176,20 @@ class IngressServiceClientTest extends TestCase {
    * @depends testCreateIngress
    */
   public function testListIngress(string $ingressId): void {
-    $response = $this->client->listIngress();
+    // Filter by ID, so other ingresses in the project do not matter.
+    $response = $this->client->listIngress('', $ingressId);
     $this->assertInstanceOf(ListIngressResponse::class, $response);
     $this->assertEquals(1, $response->getItems()->count());
     $this->assertEquals(
       $ingressId,
       $response->getItems()[0]->getIngressId()
     );
+
+    $ids = [];
+    foreach ($this->client->listIngress($this->mainRoom)->getItems() as $ingress) {
+      $ids[] = $ingress->getIngressId();
+    }
+    $this->assertContains($ingressId, $ids);
   }
 
   /**

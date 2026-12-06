@@ -8,14 +8,15 @@ use Livekit\EgressClient;
 use Livekit\EgressInfo;
 use Livekit\EncodedFileOutput;
 use Livekit\EncodingOptions;
-use Livekit\EncodingOptionsPreset;
 use Livekit\ImageOutput;
 use Livekit\ListEgressRequest;
 use Livekit\ListEgressResponse;
 use Livekit\ParticipantEgressRequest;
 use Livekit\RoomCompositeEgressRequest;
 use Livekit\SegmentedFileOutput;
+use Livekit\StartEgressRequest;
 use Livekit\StopEgressRequest;
+use Livekit\StreamDestination;
 use Livekit\StreamOutput;
 use Livekit\TrackCompositeEgressRequest;
 use Livekit\TrackEgressRequest;
@@ -23,6 +24,7 @@ use Livekit\UpdateLayoutRequest;
 use Livekit\UpdateStreamRequest;
 use Livekit\WebEgressRequest;
 use Livekit\WebhookConfig;
+use Psr\Http\Client\ClientInterface;
 
 /**
  * Define the Egress service client.
@@ -37,9 +39,9 @@ class EgressServiceClient extends BaseServiceClient {
   /**
    * {@inheritdoc}
    */
-  public function __construct(?string $host = NULL, ?string $apiKey = NULL, ?string $apiSecret = NULL) {
-    parent::__construct($host, $apiKey, $apiSecret);
-    $this->rpc = new EgressClient($this->host);
+  public function __construct(?string $host = NULL, ?string $apiKey = NULL, ?string $apiSecret = NULL, ?ClientInterface $httpClient = NULL) {
+    parent::__construct($host, $apiKey, $apiSecret, $httpClient);
+    $this->rpc = new EgressClient($this->host, $this->httpClient);
   }
 
   /**
@@ -47,15 +49,18 @@ class EgressServiceClient extends BaseServiceClient {
    *
    * @param \Agence104\LiveKit\EncodedOutputs|\Livekit\EncodedFileOutput|\Livekit\StreamOutput|\Livekit\SegmentedFileOutput|\Livekit\ImageOutput $output
    *   The output stream.
-   * @param \Livekit\EncodingOptionsPreset|\Livekit\EncodingOptions|null $options
-   *   The output options.
+   * @param \Livekit\EncodingOptions|int|null $options
+   *   A \Livekit\EncodingOptionsPreset value, or custom encoding options.
    *
    * @return array
-   *   The output parameters as an array.
+   *   The output parameters as a list: the deprecated single file, stream
+   *   (always NULL; streams go in the stream output list) and segments
+   *   outputs, the preset, the advanced options, then the file, stream,
+   *   segment and image output lists.
    */
   public function getOutputParams(
     EncodedOutputs|EncodedFileOutput|StreamOutput|SegmentedFileOutput|ImageOutput $output,
-    EncodingOptionsPreset|EncodingOptions|null $options = NULL
+    EncodingOptions|int|null $options = NULL
   ): array {
     $file = NULL;
     $fileOutputs = NULL;
@@ -71,28 +76,28 @@ class EgressServiceClient extends BaseServiceClient {
       $fileOutputs = $output->getFile() ? [$output->getFile()] : NULL;
       $streamOutputs = $output->getStream() ? [$output->getStream()] : NULL;
       $segmentOutputs = $output->getSegments() ? [$output->getSegments()] : NULL;
-      $imageOutputs = $output->getSegments() ? [$output->getImage()] : NULL;
+      $imageOutputs = $output->getImage() ? [$output->getImage()] : NULL;
     }
-    elseif ($output instanceof EncodedFileOutput && !empty($output->getFilepath())) {
+    // File paths and prefixes are optional: the server names the files
+    // itself when they are empty.
+    elseif ($output instanceof EncodedFileOutput) {
       $file = $output;
       $fileOutputs = [$file];
     }
-    elseif ($output instanceof SegmentedFileOutput && !empty($output->getFilenamePrefix())) {
+    elseif ($output instanceof SegmentedFileOutput) {
       $segments = $output;
       $segmentOutputs = [$segments];
     }
-    elseif ($output instanceof StreamOutput && !empty($output->getUrls())) {
+    elseif ($output instanceof StreamOutput) {
       $streamOutputs = [$output];
     }
     elseif ($output instanceof ImageOutput) {
       $imageOutputs = [$output];
     }
-    else {
-      $stream = $output;
-    }
 
-    if ($options) {
-      if ($options instanceof EncodingOptionsPreset) {
+    // Presets are integers, and H264_720P_30 is 0, so compare against NULL.
+    if ($options !== NULL) {
+      if (is_int($options)) {
         $preset = $options;
       }
       else {
@@ -114,6 +119,79 @@ class EgressServiceClient extends BaseServiceClient {
   }
 
   /**
+   * Build the output, encoding and webhook fields of an egress request.
+   *
+   * @param \Agence104\LiveKit\EncodedOutputs|\Livekit\EncodedFileOutput|\Livekit\StreamOutput|\Livekit\SegmentedFileOutput|\Livekit\ImageOutput $output
+   *   The egress output.
+   * @param \Livekit\EncodingOptions|int|null $options
+   *   A \Livekit\EncodingOptionsPreset value, or custom encoding options.
+   * @param \Livekit\WebhookConfig[]|null $webhooks
+   *   Extra webhooks to call for this request.
+   * @param bool $withDeprecatedOutputs
+   *   Whether the request also has the deprecated single file and segments
+   *   fields, which older servers read.
+   *
+   * @return array
+   *   The request fields.
+   */
+  private function outputFields(
+    EncodedOutputs|EncodedFileOutput|StreamOutput|SegmentedFileOutput|ImageOutput $output,
+    EncodingOptions|int|null $options,
+    ?array $webhooks,
+    bool $withDeprecatedOutputs = TRUE
+  ): array {
+    [
+      $file,
+      ,
+      $segments,
+      $preset,
+      $advanced,
+      $fileOutputs,
+      $streamOutputs,
+      $segmentOutputs,
+      $imageOutputs,
+    ] = $this->getOutputParams($output, $options);
+
+    $data = array_filter([
+      'file_outputs' => $fileOutputs,
+      'stream_outputs' => $streamOutputs,
+      'segment_outputs' => $segmentOutputs,
+      'image_outputs' => $imageOutputs,
+      'webhooks' => $webhooks,
+    ]);
+
+    if ($withDeprecatedOutputs) {
+      if ($file) {
+        $data['file'] = $file;
+      }
+      elseif ($segments) {
+        $data['segments'] = $segments;
+      }
+    }
+
+    if ($preset !== NULL) {
+      $data['preset'] = $preset;
+    }
+    elseif ($advanced !== NULL) {
+      $data['advanced'] = $advanced;
+    }
+
+    return $data;
+  }
+
+  /**
+   * Generates the auth header for egress operations.
+   *
+   * @return array
+   *   The authorization context.
+   */
+  private function recordAuthHeader(): array {
+    $videoGrant = new VideoGrant();
+    $videoGrant->setRoomRecord();
+    return $this->authHeader($videoGrant);
+  }
+
+  /**
    * Starts a room composite egress which uses a web template.
    *
    * @param string $roomName
@@ -122,8 +200,8 @@ class EgressServiceClient extends BaseServiceClient {
    *   The egress layout.
    * @param \Agence104\LiveKit\EncodedOutputs|\Livekit\EncodedFileOutput|\Livekit\StreamOutput|\Livekit\SegmentedFileOutput|\Livekit\ImageOutput $output
    *   The egress output.
-   * @param \Livekit\EncodingOptionsPreset|\Livekit\EncodingOptions|null $options
-   *   The encoding options or preset.
+   * @param \Livekit\EncodingOptions|int|null $options
+   *   A \Livekit\EncodingOptionsPreset value, or custom encoding options.
    * @param bool $audioOnly
    *   The flag which defines if we record only the audio or not.
    * @param bool $videoOnly
@@ -142,25 +220,13 @@ class EgressServiceClient extends BaseServiceClient {
     string $roomName,
     string $layout,
     EncodedOutputs|EncodedFileOutput|StreamOutput|SegmentedFileOutput|ImageOutput $output,
-    EncodingOptionsPreset|EncodingOptions|null $options = NULL,
+    EncodingOptions|int|null $options = NULL,
     bool $audioOnly = FALSE,
     bool $videoOnly = FALSE,
     string $customBaseUrl = '',
     int $audioMixing = AudioMixing::DEFAULT_MIXING,
     ?array $webhooks = NULL
   ): EgressInfo {
-    [
-      $file,
-      $stream,
-      $segments,
-      $preset,
-      $advanced,
-      $fileOutputs,
-      $streamOutputs,
-      $segmentOutputs,
-      $imageOutputs,
-    ] = $this->getOutputParams($output, $options);
-
     // Set the request data.
     $data = [
       'room_name' => $roomName,
@@ -174,35 +240,10 @@ class EgressServiceClient extends BaseServiceClient {
       $data['audio_mixing'] = $audioMixing;
     }
 
-    $data += array_filter([
-      'file_outputs' => $fileOutputs,
-      'stream_outputs' => $streamOutputs,
-      'segment_outputs' => $segmentOutputs,
-      'image_outputs' => $imageOutputs,
-      'webhooks' => $webhooks,
-    ]);
+    $data += $this->outputFields($output, $options, $webhooks);
 
-    if ($file) {
-      $data['file'] = $file;
-    }
-    elseif ($segments) {
-      $data['segments'] = $segments;
-    }
-    elseif ($stream) {
-      $data['stream'] = $stream;
-    }
-
-    if ($preset) {
-      $data['preset'] = $preset;
-    }
-    else {
-      $data['advanced'] = $advanced;
-    }
-
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
     return $this->rpc->StartRoomCompositeEgress(
-      $this->authHeader($videoGrant),
+      $this->recordAuthHeader(),
       new RoomCompositeEgressRequest($data)
     );
   }
@@ -214,8 +255,8 @@ class EgressServiceClient extends BaseServiceClient {
    *   The URL of the web page to record.
    * @param \Agence104\LiveKit\EncodedOutputs|\Livekit\EncodedFileOutput|\Livekit\StreamOutput|\Livekit\SegmentedFileOutput|\Livekit\ImageOutput $output
    *   The egress output.
-   * @param \Livekit\EncodingOptionsPreset|\Livekit\EncodingOptions|null $options
-   *   The encoding options or preset.
+   * @param \Livekit\EncodingOptions|int|null $options
+   *   A \Livekit\EncodingOptionsPreset value, or custom encoding options.
    * @param bool $audioOnly
    *   The flag which defines if we record only the audio or not.
    * @param bool $videoOnly
@@ -231,24 +272,12 @@ class EgressServiceClient extends BaseServiceClient {
   public function startWebEgress(
     string $url,
     EncodedOutputs|EncodedFileOutput|StreamOutput|SegmentedFileOutput|ImageOutput $output,
-    EncodingOptionsPreset|EncodingOptions|null $options = NULL,
+    EncodingOptions|int|null $options = NULL,
     bool $audioOnly = FALSE,
     bool $videoOnly = FALSE,
     bool $awaitStartSignal = FALSE,
     ?array $webhooks = NULL
   ): EgressInfo {
-    [
-      $file,
-      $stream,
-      $segments,
-      $preset,
-      $advanced,
-      $fileOutputs,
-      $streamOutputs,
-      $segmentOutputs,
-      $imageOutputs,
-    ] = $this->getOutputParams($output, $options);
-
     // Set the request data.
     $data = [
       'url' => $url,
@@ -257,35 +286,10 @@ class EgressServiceClient extends BaseServiceClient {
       'await_start_signal' => $awaitStartSignal,
     ];
 
-    $data += array_filter([
-      'file_outputs' => $fileOutputs,
-      'stream_outputs' => $streamOutputs,
-      'segment_outputs' => $segmentOutputs,
-      'image_outputs' => $imageOutputs,
-      'webhooks' => $webhooks,
-    ]);
+    $data += $this->outputFields($output, $options, $webhooks);
 
-    if ($file) {
-      $data['file'] = $file;
-    }
-    elseif ($segments) {
-      $data['segments'] = $segments;
-    }
-    elseif ($stream) {
-      $data['stream'] = $stream;
-    }
-
-    if ($preset) {
-      $data['preset'] = $preset;
-    }
-    else {
-      $data['advanced'] = $advanced;
-    }
-
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
     return $this->rpc->StartWebEgress(
-      $this->authHeader($videoGrant),
+      $this->recordAuthHeader(),
       new WebEgressRequest($data)
     );
   }
@@ -299,8 +303,8 @@ class EgressServiceClient extends BaseServiceClient {
    *   The identity of the participant.
    * @param \Agence104\LiveKit\EncodedOutputs|\Livekit\EncodedFileOutput|\Livekit\StreamOutput|\Livekit\SegmentedFileOutput|\Livekit\ImageOutput $output
    *   The egress output.
-   * @param \Livekit\EncodingOptionsPreset|\Livekit\EncodingOptions|null $options
-   *   The encoding options or preset.
+   * @param \Livekit\EncodingOptions|int|null $options
+   *   A \Livekit\EncodingOptionsPreset value, or custom encoding options.
    * @param bool $screenShare
    *   Whether to record screen share only (default false).
    * @param \Livekit\WebhookConfig[]|null $webhooks
@@ -313,22 +317,10 @@ class EgressServiceClient extends BaseServiceClient {
     string $roomName,
     string $identity,
     EncodedOutputs|EncodedFileOutput|StreamOutput|SegmentedFileOutput|ImageOutput $output,
-    EncodingOptionsPreset|EncodingOptions|null $options = NULL,
+    EncodingOptions|int|null $options = NULL,
     bool $screenShare = FALSE,
     ?array $webhooks = NULL
   ): EgressInfo {
-    [
-      $file,
-      $stream,
-      $segments,
-      $preset,
-      $advanced,
-      $fileOutputs,
-      $streamOutputs,
-      $segmentOutputs,
-      $imageOutputs,
-    ] = $this->getOutputParams($output, $options);
-
     // Set the request data.
     $data = [
       'room_name' => $roomName,
@@ -336,35 +328,12 @@ class EgressServiceClient extends BaseServiceClient {
       'screen_share' => $screenShare,
     ];
 
-    $data += array_filter([
-      'file_outputs' => $fileOutputs,
-      'stream_outputs' => $streamOutputs,
-      'segment_outputs' => $segmentOutputs,
-      'image_outputs' => $imageOutputs,
-      'webhooks' => $webhooks,
-    ]);
+    // Unlike the other egress requests, ParticipantEgressRequest has no
+    // deprecated single file or segments field.
+    $data += $this->outputFields($output, $options, $webhooks, FALSE);
 
-    if ($file) {
-      $data['file'] = $file;
-    }
-    elseif ($segments) {
-      $data['segments'] = $segments;
-    }
-    elseif ($stream) {
-      $data['stream'] = $stream;
-    }
-
-    if ($preset) {
-      $data['preset'] = $preset;
-    }
-    else {
-      $data['advanced'] = $advanced;
-    }
-
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
     return $this->rpc->StartParticipantEgress(
-      $this->authHeader($videoGrant),
+      $this->recordAuthHeader(),
       new ParticipantEgressRequest($data)
     );
   }
@@ -382,8 +351,8 @@ class EgressServiceClient extends BaseServiceClient {
    *   The audio track id.
    * @param string $videoTrackId
    *   The video track id.
-   * @param \Livekit\EncodingOptionsPreset|\Livekit\EncodingOptions|null $options
-   *   The encoding options or preset.
+   * @param \Livekit\EncodingOptions|int|null $options
+   *   A \Livekit\EncodingOptionsPreset value, or custom encoding options.
    * @param \Livekit\WebhookConfig[]|null $webhooks
    *   Extra webhooks to call for this request.
    *
@@ -395,21 +364,9 @@ class EgressServiceClient extends BaseServiceClient {
     EncodedOutputs|EncodedFileOutput|StreamOutput|SegmentedFileOutput|ImageOutput $output,
     string $audioTrackId = '',
     string $videoTrackId = '',
-    EncodingOptionsPreset|EncodingOptions|null $options = NULL,
+    EncodingOptions|int|null $options = NULL,
     ?array $webhooks = NULL
   ): EgressInfo {
-    [
-      $file,
-      $stream,
-      $segments,
-      $preset,
-      $advanced,
-      $fileOutputs,
-      $streamOutputs,
-      $segmentOutputs,
-      $imageOutputs,
-    ] = $this->getOutputParams($output, $options);
-
     // Set the request data.
     $data = [
       'room_name' => $roomName,
@@ -417,35 +374,10 @@ class EgressServiceClient extends BaseServiceClient {
       'video_track_id' => $videoTrackId,
     ];
 
-    $data += array_filter([
-      'file_outputs' => $fileOutputs,
-      'stream_outputs' => $streamOutputs,
-      'segment_outputs' => $segmentOutputs,
-      'image_outputs' => $imageOutputs,
-      'webhooks' => $webhooks,
-    ]);
+    $data += $this->outputFields($output, $options, $webhooks);
 
-    if ($file) {
-      $data['file'] = $file;
-    }
-    elseif ($segments) {
-      $data['segments'] = $segments;
-    }
-    elseif ($stream) {
-      $data['stream'] = $stream;
-    }
-
-    if ($preset) {
-      $data['preset'] = $preset;
-    }
-    else {
-      $data['advanced'] = $advanced;
-    }
-
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
     return $this->rpc->StartTrackCompositeEgress(
-      $this->authHeader($videoGrant),
+      $this->recordAuthHeader(),
       new TrackCompositeEgressRequest($data)
     );
   }
@@ -478,18 +410,20 @@ class EgressServiceClient extends BaseServiceClient {
       'room_name' => $roomName,
       'track_id' => $trackId,
     ];
-    ($output instanceof DirectFileOutput && !empty($output->getFilepath()))
-      ? $data['file'] = $output
-      : $data['websocket_url'] = $output;
+    // The file path is optional: the server names the file when it is empty.
+    if ($output instanceof DirectFileOutput) {
+      $data['file'] = $output;
+    }
+    else {
+      $data['websocket_url'] = $output;
+    }
 
     if ($webhooks) {
       $data['webhooks'] = $webhooks;
     }
 
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
     return $this->rpc->StartTrackEgress(
-      $this->authHeader($videoGrant),
+      $this->recordAuthHeader(),
       new TrackEgressRequest($data)
     );
   }
@@ -509,10 +443,8 @@ class EgressServiceClient extends BaseServiceClient {
     string $egressId,
     string $layout
   ): EgressInfo {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
     return $this->rpc->UpdateLayout(
-      $this->authHeader($videoGrant),
+      $this->recordAuthHeader(),
       new UpdateLayoutRequest([
         'egress_id' => $egressId,
         'layout' => $layout,
@@ -529,6 +461,10 @@ class EgressServiceClient extends BaseServiceClient {
    *   The output Urls to add to the active stream.
    * @param array $removeOutputUrls
    *   The output Urls to remove from the active stream.
+   * @param \Livekit\StreamDestination[]|array[] $addDestinations
+   *   Optional, stream destinations to add, each with an ID of your choice.
+   *   The ID is reported back on the matching \Livekit\StreamInfo. Accepts
+   *   StreamDestination objects or arrays with 'id' and 'url' keys.
    *
    * @return \Livekit\EgressInfo
    *   The egress info.
@@ -536,16 +472,21 @@ class EgressServiceClient extends BaseServiceClient {
   public function updateStream(
     string $egressId,
     array $addOutputUrls = [],
-    array $removeOutputUrls = []
+    array $removeOutputUrls = [],
+    array $addDestinations = []
   ): EgressInfo {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
     return $this->rpc->UpdateStream(
-      $this->authHeader($videoGrant),
+      $this->recordAuthHeader(),
       new UpdateStreamRequest([
         'egress_id' => $egressId,
         'add_output_urls' => $addOutputUrls,
         'remove_output_urls' => $removeOutputUrls,
+        'add_destinations' => array_map(
+          fn ($destination) => $destination instanceof StreamDestination
+            ? $destination
+            : new StreamDestination($destination),
+          $addDestinations
+        ),
       ])
     );
   }
@@ -559,6 +500,8 @@ class EgressServiceClient extends BaseServiceClient {
    *   Optional, filter by an egress ID.
    * @param bool $active
    *   Optional, list active egress only.
+   * @param string $pageToken
+   *   Optional, pagination token from a previous response's next_page_token.
    *
    * @return \Livekit\ListEgressResponse
    *   The list of egress.
@@ -566,17 +509,40 @@ class EgressServiceClient extends BaseServiceClient {
   public function listEgress(
     string $roomName = '',
     string $egressId = '',
-    bool $active = FALSE
+    bool $active = FALSE,
+    string $pageToken = ''
   ): ListEgressResponse {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
+    $params = [
+      'room_name' => $roomName,
+      'egress_id' => $egressId,
+      'active' => $active,
+    ];
+    $params = $this->withPageToken($params, $pageToken);
     return $this->rpc->ListEgress(
-      $this->authHeader($videoGrant),
-      new ListEgressRequest([
-        'room_name' => $roomName,
-        'egress_id' => $egressId,
-        'active' => $active,
-      ])
+      $this->recordAuthHeader(),
+      new ListEgressRequest($params)
+    );
+  }
+
+  /**
+   * Starts an egress from a complete request.
+   *
+   * The unified StartEgress RPC describes the source (template, web page or
+   * media track), the encoding, the outputs, the storage and the webhooks
+   * in one message. It is the only way to reach options the per-type start
+   * methods do not expose, such as the passthrough preset for a single
+   * media track.
+   *
+   * @param \Livekit\StartEgressRequest $request
+   *   The egress request.
+   *
+   * @return \Livekit\EgressInfo
+   *   The egress info.
+   */
+  public function startEgress(StartEgressRequest $request): EgressInfo {
+    return $this->rpc->StartEgress(
+      $this->recordAuthHeader(),
+      $request
     );
   }
 
@@ -590,10 +556,8 @@ class EgressServiceClient extends BaseServiceClient {
    *   The egress info.
    */
   public function stopEgress(string $egressId): EgressInfo {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomRecord();
     return $this->rpc->StopEgress(
-      $this->authHeader($videoGrant),
+      $this->recordAuthHeader(),
       new StopEgressRequest([
         'egress_id' => $egressId,
       ])

@@ -17,6 +17,8 @@ use Livekit\MuteRoomTrackRequest;
 use Livekit\MuteRoomTrackResponse;
 use Livekit\ParticipantInfo;
 use Livekit\ParticipantPermission;
+use Livekit\PerformRpcRequest;
+use Livekit\PerformRpcResponse;
 use Livekit\RemoveParticipantResponse;
 use Livekit\Room;
 use Livekit\RoomParticipantIdentity;
@@ -27,6 +29,7 @@ use Livekit\UpdateParticipantRequest;
 use Livekit\UpdateRoomMetadataRequest;
 use Livekit\UpdateSubscriptionsRequest;
 use Livekit\UpdateSubscriptionsResponse;
+use Psr\Http\Client\ClientInterface;
 
 /**
  * Defines the room service client.
@@ -41,9 +44,9 @@ class RoomServiceClient extends BaseServiceClient {
   /**
    * {@inheritdoc}
    */
-  public function __construct(?string $host = NULL, ?string $apiKey = NULL, ?string $apiSecret = NULL) {
-    parent::__construct($host, $apiKey, $apiSecret);
-    $this->rpc = new LKRoomServiceClient($this->host);
+  public function __construct(?string $host = NULL, ?string $apiKey = NULL, ?string $apiSecret = NULL, ?ClientInterface $httpClient = NULL) {
+    parent::__construct($host, $apiKey, $apiSecret, $httpClient);
+    $this->rpc = new LKRoomServiceClient($this->host, $this->httpClient);
   }
 
   /**
@@ -62,9 +65,9 @@ class RoomServiceClient extends BaseServiceClient {
   public function createRoom(RoomCreateOptions $createOptions): Room {
     $videoGrant = new VideoGrant();
     $videoGrant->setRoomCreate();
-    return $this->rpc->createRoom(
+    return $this->rpc->CreateRoom(
       $this->authHeader($videoGrant),
-      new createRoomRequest($createOptions->getData())
+      new CreateRoomRequest($createOptions->getData())
     );
   }
 
@@ -90,13 +93,13 @@ class RoomServiceClient extends BaseServiceClient {
   }
 
   /**
-   * List active rooms.
+   * Delete a room, disconnecting every participant.
    *
    * @param string $roomName
    *   The name of the room.
    *
    * @return \Livekit\DeleteRoomResponse
-   *   The ListRoomsResponse object.
+   *   The DeleteRoomResponse object.
    */
   public function deleteRoom(string $roomName): DeleteRoomResponse {
     $videoGrant = new VideoGrant();
@@ -121,11 +124,8 @@ class RoomServiceClient extends BaseServiceClient {
    *   The Room object.
    */
   public function updateRoomMetadata(string $roomName, string $metadata): Room {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomName($roomName);
-    $videoGrant->setRoomAdmin();
     return $this->rpc->UpdateRoomMetadata(
-      $this->authHeader($videoGrant),
+      $this->roomAdminAuthHeader($roomName),
       new UpdateRoomMetadataRequest([
         'room' => $roomName,
         'metadata' => $metadata,
@@ -143,11 +143,8 @@ class RoomServiceClient extends BaseServiceClient {
    *   The ListParticipantsResponse object.
    */
   public function listParticipants(string $roomName): ListParticipantsResponse {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomName($roomName);
-    $videoGrant->setRoomAdmin();
     return $this->rpc->ListParticipants(
-      $this->authHeader($videoGrant),
+      $this->roomAdminAuthHeader($roomName),
       new ListParticipantsRequest([
         'room' => $roomName,
       ])
@@ -166,11 +163,8 @@ class RoomServiceClient extends BaseServiceClient {
    *   The ParticipantInfo object.
    */
   public function getParticipant(string $roomName, string $identity): ParticipantInfo {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomName($roomName);
-    $videoGrant->setRoomAdmin();
     return $this->rpc->GetParticipant(
-      $this->authHeader($videoGrant),
+      $this->roomAdminAuthHeader($roomName),
       new RoomParticipantIdentity([
         'room' => $roomName,
         'identity' => $identity,
@@ -182,27 +176,32 @@ class RoomServiceClient extends BaseServiceClient {
    * Removes a participant in the room.
    *
    * This will disconnect the participant and will emit a Disconnected event
-   * for that participant. Even after being removed, the participant can
-   * still re-join the room.
+   * for that participant. Tokens issued before the revocation time are
+   * rejected afterwards; the participant can still rejoin with a token
+   * issued after it.
    *
    * @param string $roomName
    *   The name of the room.
    * @param string $identity
    *   The identity of the participant.
+   * @param int|null $revokeTokenTs
+   *   Optional, Unix timestamp in seconds. Tokens whose "not before" time
+   *   precedes it are rejected. The server defaults to now plus one minute.
    *
    * @return \Livekit\RemoveParticipantResponse
    *   The RemoveParticipantResponse object.
    */
-  public function removeParticipant(string $roomName, string $identity): RemoveParticipantResponse {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomName($roomName);
-    $videoGrant->setRoomAdmin();
+  public function removeParticipant(string $roomName, string $identity, ?int $revokeTokenTs = NULL): RemoveParticipantResponse {
+    $params = [
+      'room' => $roomName,
+      'identity' => $identity,
+    ];
+    if ($revokeTokenTs !== NULL) {
+      $params['revoke_token_ts'] = $revokeTokenTs;
+    }
     return $this->rpc->RemoveParticipant(
-      $this->authHeader($videoGrant),
-      new RoomParticipantIdentity([
-        'room' => $roomName,
-        'identity' => $identity,
-      ])
+      $this->roomAdminAuthHeader($roomName),
+      new RoomParticipantIdentity($params)
     );
   }
 
@@ -288,11 +287,8 @@ class RoomServiceClient extends BaseServiceClient {
    *   The MuteRoomTrackResponse object.
    */
   public function mutePublishedTrack(string $roomName, string $identity, string $trackSid, bool $muted): MuteRoomTrackResponse {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomName($roomName);
-    $videoGrant->setRoomAdmin();
     return $this->rpc->MutePublishedTrack(
-      $this->authHeader($videoGrant),
+      $this->roomAdminAuthHeader($roomName),
       new MuteRoomTrackRequest([
         'room' => $roomName,
         'identity' => $identity,
@@ -330,11 +326,8 @@ class RoomServiceClient extends BaseServiceClient {
     ?string $name = NULL,
     ?array $attributes = NULL
   ): ParticipantInfo {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomName($roomName);
-    $videoGrant->setRoomAdmin();
     return $this->rpc->UpdateParticipant(
-      $this->authHeader($videoGrant),
+      $this->roomAdminAuthHeader($roomName),
       new UpdateParticipantRequest([
         'room' => $roomName,
         'identity' => $identity,
@@ -363,11 +356,8 @@ class RoomServiceClient extends BaseServiceClient {
    *   The UpdateSubscriptionsResponse object.
    */
   public function updateSubscriptions(string $roomName, string $identity, array $trackSids, bool $subscribe): UpdateSubscriptionsResponse {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomName($roomName);
-    $videoGrant->setRoomAdmin();
     return $this->rpc->UpdateSubscriptions(
-      $this->authHeader($videoGrant),
+      $this->roomAdminAuthHeader($roomName),
       new UpdateSubscriptionsRequest([
         'room' => $roomName,
         'identity' => $identity,
@@ -396,19 +386,64 @@ class RoomServiceClient extends BaseServiceClient {
    *   The SendDataResponse object.
    */
   public function sendData(string $roomName, string $data, int $kind, array $destinationIdentities = [], ?string $topic = NULL): SendDataResponse {
-    $videoGrant = new VideoGrant();
-    $videoGrant->setRoomName($roomName);
-    $videoGrant->setRoomAdmin();
+    $params = [
+      'room' => $roomName,
+      'data' => $data,
+      'kind' => $kind,
+      'destination_identities' => $destinationIdentities,
+      'nonce' => random_bytes(16),
+    ];
+    // The topic is an optional field: sending NULL would deliver an empty
+    // topic instead of none.
+    if ($topic !== NULL) {
+      $params['topic'] = $topic;
+    }
     return $this->rpc->SendData(
-      $this->authHeader($videoGrant),
-      new SendDataRequest([
-        'room' => $roomName,
-        'data' => $data,
-        'kind' => $kind,
-        'destination_identities' => $destinationIdentities,
-        'topic' => $topic,
-        'nonce' => random_bytes(16),
-      ])
+      $this->roomAdminAuthHeader($roomName),
+      new SendDataRequest($params)
+    );
+  }
+
+  /**
+   * Performs an RPC call on a participant.
+   *
+   * Invokes a method the participant registered through a client SDK and
+   * returns its response payload. Requires roomAdmin.
+   *
+   * @param string $roomName
+   *   The name of the room.
+   * @param string $destinationIdentity
+   *   The identity of the participant to call.
+   * @param string $method
+   *   The name of the method the participant registered.
+   * @param string $payload
+   *   Optional, the payload to pass to the method.
+   * @param int|null $responseTimeoutMs
+   *   Optional, how long to wait for the response, in milliseconds. The
+   *   server default applies when NULL.
+   *
+   * @return \Livekit\PerformRpcResponse
+   *   The response, carrying the payload the method returned.
+   */
+  public function performRpc(
+    string $roomName,
+    string $destinationIdentity,
+    string $method,
+    string $payload = '',
+    ?int $responseTimeoutMs = NULL
+  ): PerformRpcResponse {
+    $params = [
+      'room' => $roomName,
+      'destination_identity' => $destinationIdentity,
+      'method' => $method,
+      'payload' => $payload,
+    ];
+    if ($responseTimeoutMs !== NULL) {
+      $params['response_timeout_ms'] = $responseTimeoutMs;
+    }
+    return $this->rpc->PerformRpc(
+      $this->roomAdminAuthHeader($roomName),
+      new PerformRpcRequest($params)
     );
   }
 
