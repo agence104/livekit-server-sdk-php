@@ -35,7 +35,7 @@ class VideoGrant {
   /**
    * Name of the room, must be set for admin or join permissions.
    */
-  protected ?string $room;
+  protected ?string $room = NULL;
 
   /**
    * Permissions to control ingress, not specific to any room or ingress.
@@ -81,6 +81,16 @@ class VideoGrant {
    * Participant is recording the room, allowing indication of recording status.
    */
   protected ?bool $recorder = NULL;
+
+  /**
+   * Participant allowed to connect to LiveKit as Agent Framework worker.
+   */
+  protected ?bool $agent = NULL;
+
+  /**
+   * If a participant can manage agent sessions.
+   */
+  protected ?bool $canManageAgentSession = NULL;
 
   /**
    * If a participant can subscribe to metrics.
@@ -425,6 +435,52 @@ class VideoGrant {
    */
   public function setRecorder(bool $recorder = TRUE): self {
     $this->recorder = $recorder;
+    return $this;
+  }
+
+  /**
+   * Check if the agent permission is set.
+   *
+   * @return bool|null
+   *   The agent permission value.
+   */
+  public function isAgent(): ?bool {
+    return $this->agent;
+  }
+
+  /**
+   * Set the agent permission.
+   *
+   * @param bool $agent
+   *   The agent permission value.
+   *
+   * @return $this
+   */
+  public function setAgent(bool $agent = TRUE): self {
+    $this->agent = $agent;
+    return $this;
+  }
+
+  /**
+   * Check if the participant can manage agent sessions.
+   *
+   * @return bool|null
+   *   The manage agent session permission value.
+   */
+  public function isCanManageAgentSession(): ?bool {
+    return $this->canManageAgentSession;
+  }
+
+  /**
+   * Set the manage agent session permission.
+   *
+   * @param bool $canManageAgentSession
+   *   The manage agent session permission value.
+   *
+   * @return $this
+   */
+  public function setCanManageAgentSession(bool $canManageAgentSession = TRUE): self {
+    $this->canManageAgentSession = $canManageAgentSession;
     return $this;
   }
 

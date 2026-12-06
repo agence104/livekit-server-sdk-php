@@ -2,10 +2,13 @@
 
 namespace Agence104\LiveKit;
 
+use Agence104\LiveKit\Traits\CaseConverter;
+
 /**
  * Defines the options for the AccessToken.
  */
 class AccessTokenOptions {
+  use CaseConverter;
 
   /**
    * The amount of time before expiration expressed in seconds as numeric value.
@@ -38,17 +41,40 @@ class AccessTokenOptions {
   protected ?RoomConfiguration $roomConfig = NULL;
 
   /**
+   * The participant kind (e.g. standard, ingress, egress, sip, agent).
+   */
+  protected ?string $kind = NULL;
+
+  /**
+   * Details of the participant kind (e.g. cloud_agent, forwarded).
+   *
+   * @var string[]|null
+   */
+  protected ?array $kindDetails = NULL;
+
+  /**
+   * Room preset to use if this participant initiates the room.
+   */
+  protected ?string $roomPreset = NULL;
+
+  /**
    * AccessTokenOptions class constructor.
    *
    * @param array $properties
    *   A list of properties with values to assign upon initializing the class.
    */
   public function __construct(array $properties = []) {
-    foreach ($properties as $property => $value) {
-      if (property_exists($this, $property)) {
-        $this->{$property} = $value;
-      }
+    $this->assignProperties($properties);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function convertPropertyValue(string $property, mixed $value): mixed {
+    if ($property === 'roomConfig' && is_array($value)) {
+      return new RoomConfiguration($value);
     }
+    return $value;
   }
 
   /**
@@ -186,6 +212,76 @@ class AccessTokenOptions {
    */
   public function setRoomConfig(?RoomConfiguration $roomConfig): self {
     $this->roomConfig = $roomConfig;
+    return $this;
+  }
+
+  /**
+   * Get the participant kind.
+   *
+   * @return string|null
+   *   The participant kind.
+   */
+  public function getKind(): ?string {
+    return $this->kind;
+  }
+
+  /**
+   * Set the participant kind.
+   *
+   * @param string|null $kind
+   *   The participant kind (e.g. standard, ingress, egress, sip, agent).
+   *
+   * @return $this
+   */
+  public function setKind(?string $kind): self {
+    $this->kind = $kind;
+    return $this;
+  }
+
+  /**
+   * Get the participant kind details.
+   *
+   * @return string[]|null
+   *   The participant kind details.
+   */
+  public function getKindDetails(): ?array {
+    return $this->kindDetails;
+  }
+
+  /**
+   * Set the participant kind details.
+   *
+   * @param string[]|null $kindDetails
+   *   Lowercase \Livekit\ParticipantInfo\KindDetail names, e.g.
+   *   ['cloud_agent'] or ['connector_twilio'].
+   *
+   * @return $this
+   */
+  public function setKindDetails(?array $kindDetails): self {
+    $this->kindDetails = $kindDetails;
+    return $this;
+  }
+
+  /**
+   * Get the room preset.
+   *
+   * @return string|null
+   *   The room preset.
+   */
+  public function getRoomPreset(): ?string {
+    return $this->roomPreset;
+  }
+
+  /**
+   * Set the room preset.
+   *
+   * @param string|null $roomPreset
+   *   The room preset to use if this participant initiates the room.
+   *
+   * @return $this
+   */
+  public function setRoomPreset(?string $roomPreset): self {
+    $this->roomPreset = $roomPreset;
     return $this;
   }
 

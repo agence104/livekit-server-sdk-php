@@ -2,12 +2,14 @@
 
 namespace Agence104\LiveKit;
 
+use Agence104\LiveKit\Traits\JsonMessageDecoder;
 use Livekit\WebhookEvent;
 
 /**
  * Defines the webhook receiver.
  */
 class WebhookReceiver {
+  use JsonMessageDecoder;
 
   /**
    * The AccessToken object.
@@ -53,6 +55,9 @@ class WebhookReceiver {
    *   The webhook event.
    *
    * @throws \Exception
+   *   When the request is not signed with the API secret, the body does not
+   *   match its signature, or neither the bcmath nor the protobuf PHP
+   *   extension is loaded.
    */
   public function receive(string $body, ?string $authHeader = NULL, bool $skipAuth = FALSE, bool $ignoreUnknownFields = TRUE): WebhookEvent {
     // Verify token.
@@ -70,8 +75,9 @@ class WebhookReceiver {
       }
     }
 
+    // Every event carries 64-bit integers (created_at and others).
     $event = new WebhookEvent();
-    $event->mergeFromJsonString($body, $ignoreUnknownFields);
+    $this->mergeJsonMessage($event, $body, $ignoreUnknownFields, 'webhook events');
     return $event;
   }
 
