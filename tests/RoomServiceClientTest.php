@@ -9,6 +9,7 @@ use Agence104\LiveKit\RoomServiceClient;
 use Livekit\DataPacket\Kind;
 use Livekit\DeleteRoomResponse;
 use Livekit\ForwardParticipantResponse;
+use Livekit\JobRestartPolicy;
 use Livekit\ListParticipantsResponse;
 use Livekit\MoveParticipantResponse;
 use Livekit\MuteRoomTrackResponse;
@@ -125,15 +126,19 @@ class RoomServiceClientTest extends TestCase {
   }
 
   /**
-   * Tests Room Create Options.
+   * Tests that RoomCreateOptions requires a name.
    */
-  public function testRoomCreateOptions() {
-
-    // Empty name test.
+  public function testRoomCreateOptionsRequiresName() {
     $opts = (new RoomCreateOptions())->setEmptyTimeout(10);
     $this->expectException(\Exception::class);
     $this->expectExceptionMessage('The name of the room is required.');
     $opts->getData();
+  }
+
+  /**
+   * Tests Room Create Options.
+   */
+  public function testRoomCreateOptions() {
 
     // Create a room with snake_case keys.
     $opts = (new RoomCreateOptions([
@@ -143,14 +148,15 @@ class RoomServiceClientTest extends TestCase {
     ]));
 
     $this->assertEquals([
+      'name' => 'my-room',
       'empty_timeout' => 10,
       'max_participants' => 20,
     ], $opts->getData());
 
-    $opts->setName('my-room');
+    $opts->setName('renamed-room');
 
     $this->assertEquals([
-      'name' => 'my-room',
+      'name' => 'renamed-room',
       'empty_timeout' => 10,
       'max_participants' => 20,
     ], $opts->getData());
@@ -231,12 +237,21 @@ class RoomServiceClientTest extends TestCase {
     $this->assertEquals('agent-room', $roomConfig->getName());
     $this->assertCount(2, $roomConfig->getAgents());
     
+    // RoomConfiguration feeds the JWT roomConfig claim as JSON, whose
+    // canonical (protojson) form uses camelCase keys — unlike
+    // RoomCreateOptions, which feeds a snake_case protobuf request.
     $configData = $roomConfig->getData();
     $this->assertArrayHasKey('agents', $configData);
     $this->assertCount(2, $configData['agents']);
-    $this->assertEquals('transcription-agent', $configData['agents'][0]['agent_name']);
+    $this->assertEquals('transcription-agent', $configData['agents'][0]['agentName']);
     $this->assertEquals('transcription metadata', $configData['agents'][0]['metadata']);
-    $this->assertEquals('moderation-agent', $configData['agents'][1]['agent_name']);
+    $this->assertEquals('moderation-agent', $configData['agents'][1]['agentName']);
+
+    // setAgents() must normalize raw arrays like the constructor does, so
+    // getData() never crashes on array agents.
+    $roomConfig->setAgents([['agentName' => 'raw-config-agent']]);
+    $this->assertInstanceOf(RoomAgentDispatch::class, $roomConfig->getAgents()[0]);
+    $this->assertEquals('raw-config-agent', $roomConfig->getData()['agents'][0]['agentName']);
 
     // Test roomPreset
     $opts = (new RoomCreateOptions())
@@ -286,13 +301,19 @@ class RoomServiceClientTest extends TestCase {
     $this->assertEquals('metadata-1', $opts->getAgents()[0]->getMetadata());
     $this->assertEquals('agent-2', $opts->getAgents()[1]->getAgentName());
 
+    // Agents are emitted as protobuf RoomAgentDispatch messages, since the
+    // CreateRoomRequest agents field rejects plain arrays.
     $data = $opts->getData();
     $this->assertArrayHasKey('agents', $data);
     $this->assertCount(2, $data['agents']);
-    $this->assertIsArray($data['agents'][0]);
-    $this->assertEquals('agent-1', $data['agents'][0]['agent_name']);
-    $this->assertEquals('metadata-1', $data['agents'][0]['metadata']);
-    $this->assertEquals('agent-2', $data['agents'][1]['agent_name']);
+    $this->assertInstanceOf(\Livekit\RoomAgentDispatch::class, $data['agents'][0]);
+    $this->assertEquals('agent-1', $data['agents'][0]->getAgentName());
+    $this->assertEquals('metadata-1', $data['agents'][0]->getMetadata());
+    $this->assertEquals('agent-2', $data['agents'][1]->getAgentName());
+
+    // The full getData output must construct a valid create-room request.
+    $request = new \Livekit\CreateRoomRequest($data);
+    $this->assertEquals('agent-1', $request->getAgents()[0]->getAgentName());
 
     // Test with snake_case keys in constructor
     $opts = (new RoomCreateOptions([
@@ -315,6 +336,169 @@ class RoomServiceClientTest extends TestCase {
     $this->assertEquals('preset-camel', $opts->getRoomPreset());
     $this->assertEquals(90, $opts->getDepartureTimeout());
     $this->assertFalse($opts->getReplayEnabled());
+
+    // Agents passed as raw snake_case arrays through the constructor must
+    // round-trip into protobuf messages (regression for the top-level-only
+    // key conversion).
+    $opts = (new RoomCreateOptions([
+      'name' => 'raw-agents-room',
+      'agents' => [
+        ['agent_name' => 'raw-agent-1', 'metadata' => 'meta-1'],
+      ],
+    ]));
+    $data = $opts->getData();
+    $this->assertEquals('raw-agent-1', $data['agents'][0]->getAgentName());
+    $this->assertEquals('meta-1', $data['agents'][0]->getMetadata());
+    $request = new \Livekit\CreateRoomRequest($data);
+    $this->assertEquals('raw-agent-1', $request->getAgents()[0]->getAgentName());
+
+    // Agents passed as raw camelCase arrays must produce the same output.
+    $opts = (new RoomCreateOptions([
+      'name' => 'raw-agents-room',
+      'agents' => [
+        ['agentName' => 'raw-agent-2'],
+      ],
+    ]));
+    $data = $opts->getData();
+    $this->assertEquals('raw-agent-2', $data['agents'][0]->getAgentName());
+    $request = new \Livekit\CreateRoomRequest($data);
+    $this->assertEquals('raw-agent-2', $request->getAgents()[0]->getAgentName());
+  }
+
+  /**
+   * Tests that room tags survive RoomCreateOptions::getData() untouched.
+   */
+  public function testRoomCreateOptionsTags() {
+    $opts = (new RoomCreateOptions())
+      ->setName('tagged-room')
+      ->setTags(['myTag' => 'value', 'other_tag' => 'v2']);
+    $this->assertEquals(['myTag' => 'value', 'other_tag' => 'v2'], $opts->getTags());
+
+    // Tag keys are user-defined and must not be snake_cased.
+    $data = $opts->getData();
+    $this->assertEquals(['myTag' => 'value', 'other_tag' => 'v2'], $data['tags']);
+    $request = new \Livekit\CreateRoomRequest($data);
+    $this->assertEquals('value', $request->getTags()['myTag']);
+
+    // Snake_case constructor keys work too.
+    $opts = new RoomCreateOptions(['name' => 'tagged-room', 'tags' => ['keepMe' => '1']]);
+    $this->assertEquals(['keepMe' => '1'], $opts->getData()['tags']);
+  }
+
+  /**
+   * Tests the restart policy, deployment and attributes of agent dispatches.
+   */
+  public function testRoomAgentDispatchFields() {
+    $agent = (new RoomAgentDispatch())
+      ->setAgentName('my-agent')
+      ->setMetadata('meta')
+      ->setRestartPolicy(JobRestartPolicy::JRP_NEVER)
+      ->setDeployment('prod')
+      ->setAttributes(['myKey' => 'value']);
+    $this->assertEquals(JobRestartPolicy::JRP_NEVER, $agent->getRestartPolicy());
+    $this->assertEquals('prod', $agent->getDeployment());
+    $this->assertEquals(['myKey' => 'value'], $agent->getAttributes());
+
+    // getData() keeps camelCase keys and user-defined attribute keys.
+    $this->assertEquals([
+      'agentName' => 'my-agent',
+      'metadata' => 'meta',
+      'restartPolicy' => JobRestartPolicy::JRP_NEVER,
+      'deployment' => 'prod',
+      'attributes' => ['myKey' => 'value'],
+    ], $agent->getData());
+
+    // Snake_case constructor keys are accepted; attribute keys are untouched.
+    $fromArray = new RoomAgentDispatch([
+      'agent_name' => 'raw-agent',
+      'restart_policy' => JobRestartPolicy::JRP_NEVER,
+      'deployment' => 'staging',
+      'attributes' => ['keep_my_case' => 'v'],
+    ]);
+    $this->assertEquals('raw-agent', $fromArray->getAgentName());
+    $this->assertEquals(JobRestartPolicy::JRP_NEVER, $fromArray->getRestartPolicy());
+    $this->assertEquals('staging', $fromArray->getDeployment());
+    $this->assertEquals(['keep_my_case' => 'v'], $fromArray->getAttributes());
+
+    // An empty attribute map is dropped, so it never encodes as a JSON list.
+    $this->assertArrayNotHasKey('attributes', (new RoomAgentDispatch(['attributes' => []]))->getData());
+
+    // The fields reach the protobuf create-room request.
+    $opts = (new RoomCreateOptions())->setName('agent-room')->setAgents([$agent]);
+    $request = new \Livekit\CreateRoomRequest($opts->getData());
+    $dispatch = $request->getAgents()[0];
+    $this->assertEquals(JobRestartPolicy::JRP_NEVER, $dispatch->getRestartPolicy());
+    $this->assertEquals('prod', $dispatch->getDeployment());
+    $this->assertEquals('value', $dispatch->getAttributes()['myKey']);
+
+    // And they survive conversion back from a protobuf message.
+    $config = (new RoomConfiguration())->setAgents([$dispatch]);
+    $converted = $config->getAgents()[0];
+    $this->assertInstanceOf(RoomAgentDispatch::class, $converted);
+    $this->assertEquals(JobRestartPolicy::JRP_NEVER, $converted->getRestartPolicy());
+    $this->assertEquals('prod', $converted->getDeployment());
+    $this->assertEquals(['myKey' => 'value'], $converted->getAttributes());
+  }
+
+  /**
+   * Tests the metadata, egress and tags of a token room configuration.
+   */
+  public function testRoomConfigurationMetadataEgressTags() {
+    $egress = new RoomEgress([
+      'room' => new \Livekit\RoomCompositeEgressRequest([
+        'file_outputs' => [new \Livekit\EncodedFileOutput(['filepath' => 'recordings/{room_name}.mp4'])],
+      ]),
+    ]);
+    $config = (new RoomConfiguration())
+      ->setName('configured-room')
+      ->setMetadata('room metadata')
+      ->setEgress($egress)
+      ->setTags(['myTag' => 'value']);
+    $this->assertEquals('room metadata', $config->getMetadata());
+    $this->assertSame($egress, $config->getEgress());
+    $this->assertEquals(['myTag' => 'value'], $config->getTags());
+
+    // The claim carries protojson: camelCase keys, tags untouched and the
+    // egress as decoded JSON objects.
+    $data = $config->getData();
+    $this->assertEquals('room metadata', $data['metadata']);
+    $this->assertEquals(['myTag' => 'value'], $data['tags']);
+    $this->assertEquals('recordings/{room_name}.mp4', $data['egress']->room->fileOutputs[0]->filepath);
+
+    // Rebuilding from the decoded claim restores the objects.
+    $rebuilt = new RoomConfiguration(json_decode(json_encode($data), TRUE));
+    $this->assertEquals('room metadata', $rebuilt->getMetadata());
+    $this->assertEquals(['myTag' => 'value'], $rebuilt->getTags());
+    $this->assertInstanceOf(RoomEgress::class, $rebuilt->getEgress());
+    $this->assertEquals('recordings/{room_name}.mp4', $rebuilt->getEgress()->getRoom()->getFileOutputs()[0]->getFilepath());
+
+    // Empty maps and an empty egress are omitted from the claim.
+    $empty = (new RoomConfiguration())->setTags([])->setEgress(new RoomEgress());
+    $this->assertEquals([], $empty->getData());
+  }
+
+  /**
+   * Tests that the RPC and removal requests accept the wrapper's fields.
+   *
+   * Runs without a server.
+   */
+  public function testRequestConstruction() {
+    $rpc = new \Livekit\PerformRpcRequest([
+      'room' => 'my-room',
+      'destination_identity' => 'callee',
+      'method' => 'greet',
+      'payload' => '{"name":"Ada"}',
+      'response_timeout_ms' => 5000,
+    ]);
+    $this->assertEquals('greet', $rpc->getMethod());
+    $this->assertEquals(5000, $rpc->getResponseTimeoutMs());
+
+    $remove = new \Livekit\RoomParticipantIdentity([
+      'room' => 'my-room',
+      'identity' => 'someone',
+      'revoke_token_ts' => 1700000000,
+    ]);
+    $this->assertEquals(1700000000, $remove->getRevokeTokenTs());
   }
 
   /**
@@ -553,7 +737,14 @@ class RoomServiceClientTest extends TestCase {
     $this->assertFalse($perm->getCanSubscribe());
     $this->assertTrue($perm->getCanUpdateMetadata());
     $this->assertEquals($name, $participant->getName());
-    $this->assertEquals($attributes, iterator_to_array($participant->getAttributes()));
+    // The server adds its own attributes under the reserved "lk." prefix
+    // (e.g. lk.rtc.joinRequestTime), so compare only the ones we set.
+    $actualAttributes = array_filter(
+      iterator_to_array($participant->getAttributes()),
+      fn ($key) => !str_starts_with($key, 'lk.'),
+      ARRAY_FILTER_USE_KEY
+    );
+    $this->assertEquals($attributes, $actualAttributes);
 
     $name = 'new-name-2';
     $participant = $this->client->updateParticipant($this->mainRoom, $identity, NULL, NULL, $name);

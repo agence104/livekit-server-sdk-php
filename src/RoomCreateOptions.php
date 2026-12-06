@@ -83,20 +83,20 @@ class RoomCreateOptions {
   protected ?array $agents = NULL;
 
   /**
+   * The tags of the room.
+   *
+   * @var array<string, string>|null
+   */
+  protected ?array $tags = NULL;
+
+  /**
    * RoomCreateOptions class constructor.
    *
    * @param array $properties
    *   A list of properties with values to assign upon initializing the class.
    */
   public function __construct(array $properties = []) {
-    // Convert snake_case keys to camelCase for backward compatibility.
-    $properties = $this->convertArrayKeysToCamel($properties);
-
-    foreach ($properties as $property => $value) {
-      if (property_exists($this, $property)) {
-        $this->{$property} = $value;
-      }
-    }
+    $this->assignProperties($properties);
   }
 
   /**
@@ -401,7 +401,8 @@ class RoomCreateOptions {
    * Set the agents array.
    *
    * @param \Agence104\LiveKit\RoomAgentDispatch[]|null $agents
-   *   The agents array to set.
+   *   The agents array to set. Entries may take any form accepted by
+   *   RoomAgentDispatch::from().
    *
    * @return $this
    *   The current instance.
@@ -412,30 +413,58 @@ class RoomCreateOptions {
   }
 
   /**
+   * Get the room tags.
+   *
+   * @return array<string, string>|null
+   *   The room tags or null if not set.
+   */
+  public function getTags(): ?array {
+    return $this->tags;
+  }
+
+  /**
+   * Set the room tags.
+   *
+   * @param array<string, string>|null $tags
+   *   The room tags. Keys are kept as given.
+   *
+   * @return $this
+   *   The current instance.
+   */
+  public function setTags(?array $tags): self {
+    $this->tags = $tags;
+    return $this;
+  }
+
+  /**
    * Return the object properties which have been defined as an array.
    *
    * @return array
    *   An array of defined properties in snake_case format.
+   *
+   * @throws \Exception
+   *   When the room name is not set, or an agent dispatch is not an
+   *   accepted form.
    */
   public function getData(): array {
-    if (!$this->name) {
+    if ($this->name === NULL || $this->name === '') {
       throw new \Exception('The name of the room is required.');
     }
 
-    $data = get_object_vars($this);
-    
-    // Convert agents array objects to their data arrays
-    if (isset($data['agents']) && is_array($data['agents'])) {
-      $data['agents'] = array_map(function ($agent) {
-        if (is_object($agent) && method_exists($agent, 'getData')) {
-          return $agent->getData();
-        }
-        return $agent;
-      }, $data['agents']);
+    // Filter only NULL values, so legitimate falsy values are preserved
+    // in the request.
+    $data = array_filter(get_object_vars($this), function ($v) {
+      return !is_null($v);
+    });
+
+    // The CreateRoomRequest agents field takes protobuf messages, not
+    // plain arrays.
+    if (isset($data['agents'])) {
+      $data['agents'] = RoomAgentDispatch::toProtoList($data['agents']);
     }
-    
-    $data = array_filter($data);
-    return $this->convertArrayKeysToSnake($data);
+
+    // Only top-level keys are converted, so tag keys are kept as given.
+    return $this->toSnakeKeys($data);
   }
 
 }
